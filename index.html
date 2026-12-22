@@ -75,6 +75,36 @@
         </button>
       </form>
 
+      <!-- INVITE SIGNUP FORM (Shown automatically when opened via ?invite=student or ?invite=teacher) -->
+      <form id="signup-form" class="hidden space-y-3">
+        <div id="signup-role-banner" class="text-center text-xs font-semibold bg-vk-soft text-vk-plum border border-vk rounded-2xl py-2 px-3">
+          Create Your Parent / Student Account
+        </div>
+        <div>
+          <label for="signup-name" class="block text-xs font-semibold text-vk-plum-deep mb-1">Full Name (Child / Teacher Name)</label>
+          <input id="signup-name" type="text" required placeholder="e.g., Aarav Karthik" class="w-full px-4 py-2.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div>
+          <label for="signup-phone" class="block text-xs font-semibold text-vk-plum-deep mb-1">WhatsApp Number (10 digits)</label>
+          <input id="signup-phone" type="tel" required placeholder="e.g., 9840123456" class="w-full px-4 py-2.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div>
+          <label for="signup-email" class="block text-xs font-semibold text-vk-plum-deep mb-1">Email Address</label>
+          <input id="signup-email" type="email" required placeholder="you@gmail.com" class="w-full px-4 py-2.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div>
+          <label for="signup-pass" class="block text-xs font-semibold text-vk-plum-deep mb-1">Create Password (min 6 chars)</label>
+          <input id="signup-pass" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div id="signup-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+        <button id="btn-signup-submit" type="submit" class="w-full py-2.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm">
+          Create Account &amp; Sign In
+        </button>
+        <div class="text-center">
+          <button id="btn-back-to-login" type="button" class="text-xs font-semibold text-vk-plum hover:underline">Already have an account? Sign In</button>
+        </div>
+      </form>
+
       <div class="text-center">
         <button id="btn-magic-link" type="button" class="text-xs font-semibold text-vk-plum hover:underline">
           Or send a one-tap Magic Link to my email
@@ -368,10 +398,19 @@
 
       <!-- TAB 3: Teachers & Parents Directory -->
       <div id="admin-tab-users" class="hidden space-y-4">
-        <div class="bg-vk-soft border border-vk rounded-2xl p-4 text-xs text-vk-plum-deep space-y-1">
-          <div class="font-bold">How to add a new Teacher or Parent (Invite-Only):</div>
-          <div>1. In Supabase Dashboard → <strong>Authentication → Users → Add user</strong>, create their email &amp; password (tick Auto Confirm) and copy their UID.</div>
-          <div>2. Add their profile row in Supabase (or Table Editor → <code>profiles</code>) with role <code>teacher</code> or <code>student</code>, then click <strong>+ Add Course / Class</strong> here to link them!</div>
+        <div class="bg-white border border-vk rounded-2xl p-4 space-y-3">
+          <div>
+            <div class="text-sm font-bold text-vk-plum-deep">1-Tap Invite Links (No Supabase Steps Needed!)</div>
+            <div class="text-xs text-gray-500">Copy an invite link and send it on WhatsApp. When they register, their profile appears below automatically—then tap <strong>Add Course / Class</strong> to link them.</div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-copy-parent-invite" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> Copy Parent Invite Link
+            </button>
+            <button id="btn-copy-teacher-invite" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shadow-sm">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Copy Teacher Invite Link
+            </button>
+          </div>
         </div>
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
           <div class="px-4 py-3 border-b border-vk">
@@ -659,12 +698,28 @@
     }
 
     // ---------- AUTH ----------
+    const urlParams = new URLSearchParams(window.location.search);
+    const inviteRole = urlParams.get('invite') === 'teacher' ? 'teacher' : (urlParams.get('invite') === 'student' ? 'student' : null);
+
+    function showAuthMode(mode) {
+      const isSignup = mode === 'signup';
+      document.getElementById('login-form').classList.toggle('hidden', isSignup);
+      document.getElementById('btn-magic-link').parentElement.classList.toggle('hidden', isSignup);
+      document.getElementById('signup-form').classList.toggle('hidden', !isSignup);
+      if (isSignup) {
+        document.getElementById('signup-role-banner').textContent = inviteRole === 'teacher'
+          ? 'Teacher Invite — Create Your VidyaKalvi Tutor Login'
+          : 'Parent / Student Invite — Create Your VidyaKalvi Login';
+      }
+    }
+
     async function initAuth() {
       const { data: { session } } = await sb.auth.getSession();
       if (session) {
         await onSignedIn(session.user);
       } else {
         document.getElementById('login-screen').classList.remove('hidden');
+        if (inviteRole) showAuthMode('signup');
         lucide.createIcons();
       }
     }
@@ -1428,6 +1483,55 @@
     document.getElementById('btn-export-backup').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), classes: app.classes, sessions: app.sessions, attachments: app.attachments, payments: app.payments }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vidyakalvi_backup.json'; a.click();
+    });
+
+    document.getElementById('btn-back-to-login').addEventListener('click', () => showAuthMode('login'));
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('signup-error');
+      errEl.classList.add('hidden');
+      const full_name = document.getElementById('signup-name').value.trim();
+      const phone = document.getElementById('signup-phone').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const password = document.getElementById('signup-pass').value;
+      const role = inviteRole === 'teacher' ? 'teacher' : 'student';
+
+      const { data, error } = await sb.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name, phone, role } }
+      });
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (data && data.user) {
+        // Fallback profile upsert in case trigger was delayed
+        await sb.from('profiles').upsert({ id: data.user.id, full_name, email, phone, role });
+        showToast('Account created! Signing you in...', 'green');
+        if (data.session) {
+          await onSignedIn(data.user);
+        } else {
+          const signRes = await sb.auth.signInWithPassword({ email, password });
+          if (signRes.data && signRes.data.user) await onSignedIn(signRes.data.user);
+        }
+      }
+    });
+
+    document.getElementById('btn-copy-parent-invite').addEventListener('click', () => {
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}?invite=student`;
+      copyText(link);
+      showToast('Parent Invite Link copied! Paste it in WhatsApp.', 'green');
+    });
+
+    document.getElementById('btn-copy-teacher-invite').addEventListener('click', () => {
+      const base = window.location.origin + window.location.pathname;
+      const link = `${base}?invite=teacher`;
+      copyText(link);
+      showToast('Teacher Invite Link copied! Paste it in WhatsApp.', 'green');
     });
 
     initAuth();
