@@ -133,6 +133,9 @@
         <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-vk-plum text-white text-[10px] flex items-center justify-center font-bold">VK</span>
         <span id="header-user-name">Loading...</span>
       </div>
+      <button id="btn-open-quizzes" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100" title="Weekly Unit Quizzes">
+        <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-vk-plum"></i> <span class="hidden sm:inline">Quizzes</span>
+      </button>
       <button id="btn-refresh" type="button" class="p-2 rounded-full border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft" title="Refresh">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
       </button>
@@ -141,6 +144,14 @@
       </button>
     </div>
   </header>
+
+  <!-- GLOBAL ANNOUNCEMENT / HOLIDAY BANNER -->
+  <div id="global-announcement-bar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <i data-lucide="megaphone" class="w-4 h-4 text-amber-700 shrink-0"></i>
+      <span id="global-announcement-text" class="font-semibold truncate"></span>
+    </div>
+  </div>
 
   <!-- CHAT WORKSPACE (Teacher & Student/Parent) -->
   <main id="chat-workspace" class="hidden flex-1 flex min-h-0 overflow-hidden">
@@ -222,17 +233,23 @@
         <div id="timeline-feed" class="flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-4 space-y-3"></div>
 
         <div class="bg-white border-t border-vk px-3.5 sm:px-5 pt-2.5 pb-4 shrink-0" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
-          <div id="teacher-composer" class="flex items-center gap-2">
-            <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0 shadow-sm">
-              <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Share Note / Drive Link
-            </button>
-            <button id="btn-log-leave-mobile" type="button" class="hidden">Holiday</button>
-          </div>
-          <div id="student-composer" class="hidden flex items-center justify-between gap-2">
-            <button id="btn-open-hw-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0 shadow-sm">
-              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Upload Homework Photo
-            </button>
-            <button id="btn-report-noshow-bar" type="button" class="hidden">Tutor Absent</button>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <input id="quick-msg-input" type="text" placeholder="Ask a quick doubt or send a message..." class="flex-1 min-w-0 px-3.5 py-2 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300" />
+              <button id="btn-send-quick-msg" type="button" class="px-3.5 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum shrink-0">Send</button>
+            </div>
+            <div id="teacher-composer" class="flex items-center gap-2">
+              <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100 shrink-0">
+                <i data-lucide="paperclip" class="w-3.5 h-3.5 text-vk-plum"></i> Share Note / Drive Link
+              </button>
+              <button id="btn-log-leave-mobile" type="button" class="hidden">Holiday</button>
+            </div>
+            <div id="student-composer" class="hidden flex items-center justify-between gap-2">
+              <button id="btn-open-hw-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100 shrink-0">
+                <i data-lucide="camera" class="w-3.5 h-3.5 text-vk-plum"></i> Upload Homework Photo
+              </button>
+              <button id="btn-report-noshow-bar" type="button" class="hidden">Tutor Absent</button>
+            </div>
           </div>
         </div>
       </div>
@@ -256,7 +273,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 class="text-lg sm:text-xl font-bold text-vk-plum-deep">Admin Control Center — VidyaKalvi Academy</h1>
-          <p class="text-xs text-gray-600">Live Supabase database • Attendance logs, classes/month, Fee Calculator &amp; WhatsApp billing.</p>
+          <p class="text-xs text-gray-600">Live cloud sync • Attendance logs, classes/month, Fee Calculator &amp; WhatsApp billing.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button id="btn-open-enroll" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
@@ -280,15 +297,27 @@
         <button type="button" data-admin-tab="sessions" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white whitespace-nowrap">Sessions &amp; Courses</button>
         <button type="button" data-admin-tab="fees" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 whitespace-nowrap">Fee Calculator &amp; WhatsApp Billing</button>
         <button type="button" data-admin-tab="feepaid" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 whitespace-nowrap">Fee Paid Ledger</button>
+        <button type="button" data-admin-tab="leads" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 whitespace-nowrap">Leads &amp; Enquiries</button>
         <button type="button" data-admin-tab="users" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 whitespace-nowrap">Teachers &amp; Parents Directory</button>
       </div>
 
       <!-- TAB 1: Sessions & Courses -->
       <div id="admin-tab-sessions" class="space-y-4">
+        <div class="bg-white border border-vk rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-vk-plum-deep">Academy Announcement / Holiday Banner</div>
+            <span class="text-[10px] text-gray-500">Shown to all Parents &amp; Tutors</span>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <input id="admin-announcement-input" type="text" placeholder="e.g., Pongal Holidays: Jan 14–16. Regular classes resume Jan 17." class="flex-1 min-w-0 px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+            <button id="btn-save-announcement" type="button" class="px-3.5 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum shrink-0">Post</button>
+            <button id="btn-clear-announcement" type="button" class="px-3 py-2 rounded-full border border-vk text-xs font-semibold text-gray-600 hover:bg-vk-soft shrink-0">Clear</button>
+          </div>
+        </div>
         <div class="bg-white border border-vk rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="text-xs font-bold text-vk-plum-deep">Automatic Server-Time Match Rule</div>
-            <div class="text-xs text-gray-500">Saved live in Supabase. Sessions with a larger gap are flagged for review.</div>
+            <div class="text-xs text-gray-500">Saved automatically. Sessions with a larger gap are flagged for review.</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <label for="tolerance-select" class="text-xs font-semibold">Max Diff:</label>
@@ -438,13 +467,49 @@
           </div>
           <div id="admin-feepaid-list" class="divide-y divide-pink-50"></div>
         </div>
+
+        <div class="bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk flex items-center justify-between">
+            <h2 class="text-sm font-bold text-vk-plum-deep">Tutor Monthly Payout Summary</h2>
+            <span class="text-[11px] text-gray-500">Verified hours × tutor rate</span>
+          </div>
+          <div id="admin-tutor-payouts" class="divide-y divide-pink-50"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: Leads & Enquiries (Admin) -->
+      <div id="admin-tab-leads" class="hidden space-y-4">
+        <div class="bg-white border border-vk rounded-2xl p-4 space-y-3">
+          <div class="text-sm font-bold text-vk-plum-deep">Add New Enquiry / Lead</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+            <input id="lead-name" type="text" placeholder="Parent / Student Name" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl" />
+            <input id="lead-grade" type="text" placeholder="Class (e.g., Class 6)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl" />
+            <input id="lead-subject" type="text" placeholder="Subject (e.g., Maths)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl" />
+            <input id="lead-phone" type="tel" placeholder="WhatsApp (10 digits)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl" />
+            <select id="lead-status" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="New">New Enquiry</option>
+              <option value="Demo Scheduled">Demo Scheduled</option>
+              <option value="Enrolled">Enrolled</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <button id="btn-add-lead" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Save Lead
+          </button>
+        </div>
+        <div class="bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk">
+            <h2 class="text-sm font-bold text-vk-plum-deep">Enquiries &amp; Demo Pipeline</h2>
+          </div>
+          <div id="admin-leads-list" class="divide-y divide-pink-50"></div>
+        </div>
       </div>
 
       <!-- TAB 3: Teachers & Parents Directory -->
       <div id="admin-tab-users" class="hidden space-y-4">
         <div class="bg-white border border-vk rounded-2xl p-4 space-y-3">
           <div>
-            <div class="text-sm font-bold text-vk-plum-deep">1-Tap Invite Links (No Supabase Steps Needed!)</div>
+            <div class="text-sm font-bold text-vk-plum-deep">1-Tap Invite Links</div>
             <div class="text-xs text-gray-500">Copy an invite link and send it on WhatsApp. When they register, their profile appears below automatically—then tap <strong>Add Course / Class</strong> to link them.</div>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -570,6 +635,10 @@
             <label class="block text-xs font-semibold mb-1">Google Meet Link (Optional)</label>
             <input id="enroll-meet" type="url" placeholder="https://meet.google.com/..." class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Weekly Timetable / Class Timing (Optional)</label>
+          <input id="enroll-schedule" type="text" placeholder="e.g., Mon / Wed / Fri • 6:00 PM" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
         </div>
       </div>
       <div class="flex justify-end gap-2">
@@ -711,6 +780,71 @@
         <a id="btn-send-noshow-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send to +91 93606 78227
         </a>
+      </div>
+    </div>
+  </div>
+
+    <!-- MODAL: Weekly Unit Quizzes (20 Qns / Unit • Auto-expires in 7 days) -->
+  <div id="modal-quizzes" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-2xl w-full p-4 sm:p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-center justify-between gap-2 border-b border-vk pb-2.5">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base text-vk-plum-deep">Weekly Unit Quizzes</h3>
+          <p class="text-[11px] text-gray-500">20 MCQs per unit • Auto-graded • Old quizzes auto-delete after 7 days</p>
+        </div>
+        <button type="button" data-close-modal="modal-quizzes" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="quiz-creator-panel" class="hidden bg-vk-bg border border-vk rounded-2xl p-3.5 space-y-2.5 text-xs">
+        <div class="font-bold text-vk-plum-deep">Publish New 20-Question Unit Quiz</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <select id="qz-grade" class="px-3 py-2 bg-white border border-vk rounded-xl font-semibold">
+              <option value="Class 1">Class 1</option>
+              <option value="Class 2">Class 2</option>
+              <option value="Class 3">Class 3</option>
+              <option value="Class 4">Class 4</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+              <option value="Class 11">Class 11</option>
+              <option value="Class 12">Class 12</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Phonics">Phonics</option>
+            <option value="Other">Other</option>
+          </select>
+          <input id="qz-subject" type="text" placeholder="Subject (e.g., Science)" class="px-3 py-2 bg-white border border-vk rounded-xl" />
+          <input id="qz-unit" type="text" placeholder="Unit (e.g., Unit 1: Motion)" class="px-3 py-2 bg-white border border-vk rounded-xl" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-ai-quiz-prompt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Copy 20-Qn AI Prompt
+          </button>
+          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-vk text-vk-plum-deep text-xs font-semibold hover:bg-vk-soft">
+            Open Free Gemini
+          </a>
+        </div>
+        <textarea id="qz-raw-input" rows="4" placeholder='Paste the 20 MCQs here (JSON array from the prompt OR numbered format like "1. Question? A) ... B) ... C) ... D) ... Answer: A")' class="w-full p-2.5 bg-white border border-vk rounded-xl text-[11px] font-mono"></textarea>
+        <button id="btn-publish-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> Publish Unit Quiz (Live 7 Days)
+        </button>
+      </div>
+
+      <div id="quiz-list-view" class="space-y-2.5"></div>
+
+      <div id="quiz-runner-view" class="hidden space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div id="qr-title" class="font-bold text-sm text-vk-plum-deep"></div>
+            <div id="qr-sub" class="text-[11px] text-gray-500"></div>
+          </div>
+          <button id="btn-quiz-back" type="button" class="px-3 py-1 rounded-full border border-vk text-xs font-semibold">Back</button>
+        </div>
+        <div id="qr-questions" class="space-y-3"></div>
+        <div id="qr-result" class="hidden p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold text-center"></div>
+        <button id="btn-submit-quiz" type="button" class="w-full py-2.5 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum">Submit &amp; Auto-Grade</button>
       </div>
     </div>
   </div>
@@ -861,6 +995,17 @@
       app.attachments = attRes.data || [];
       const diffSetting = (setRes.data || []).find(s => s.key === 'max_diff_seconds');
       app.maxDiffSec = diffSetting ? Number(diffSetting.value) : 60;
+      const annSetting = (setRes.data || []).find(s => s.key === 'announcement_banner');
+      app.announcement = annSetting && annSetting.value ? String(annSetting.value).trim() : '';
+      const annBar = document.getElementById('global-announcement-bar');
+      if (app.announcement) {
+        document.getElementById('global-announcement-text').textContent = app.announcement;
+        annBar.classList.remove('hidden');
+      } else {
+        annBar.classList.add('hidden');
+      }
+      const annInp = document.getElementById('admin-announcement-input');
+      if (annInp && document.activeElement !== annInp) annInp.value = app.announcement;
 
       if (app.profile.role === 'admin') {
         const payRes = await sb.from('fee_payments').select('*').order('billing_month', { ascending: false });
@@ -912,6 +1057,8 @@
 
       list.innerHTML = visible.map(c => {
         const live = app.sessions.find(s => s.class_id === c.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+        const thisMonth = new Date().toISOString().slice(0, 7);
+        const doneCount = app.sessions.filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'flagged', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(thisMonth)).length;
         const teacher = app.profilesById[c.teacher_id];
         const title = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (${c.subject})` : c.title;
         const initials = title.replace(/[^a-zA-Z ]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'VK';
@@ -923,8 +1070,8 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="font-semibold text-xs sm:text-sm text-vk-plum-deep truncate">${title}</div>
-              <div class="text-[11px] text-vk-plum truncate">${c.grade} • ${c.subject}</div>
-              <div class="text-[11px] ${live ? 'text-emerald-700 font-semibold' : 'text-gray-400'} truncate">${live ? 'Class Live Now' : `Target: ${c.monthly_target} classes/mo`}</div>
+              <div class="text-[11px] text-vk-plum truncate">${c.grade} • ${c.subject}${c.schedule_text ? ` • ${c.schedule_text}` : ''}</div>
+              <div class="text-[11px] ${live ? 'text-emerald-700 font-semibold' : 'text-gray-400'} truncate">${live ? 'Class Live Now' : `${doneCount}/${c.monthly_target} classes this month`}</div>
             </div>
           </button>
         `;
@@ -957,7 +1104,8 @@
       document.getElementById('active-name').textContent = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (Teacher)` : cls.title;
       document.getElementById('active-avatar').textContent = cls.title.slice(0, 2).toUpperCase();
       document.getElementById('active-type-badge').textContent = cls.class_type === 'batch' ? 'Small Batch' : '1-on-1';
-      document.getElementById('active-sub').textContent = `${cls.grade} • ${cls.subject}`;
+      const makeupDue = app.sessions.filter(s => s.class_id === cls.id && s.session_kind === 'no_class').length;
+      document.getElementById('active-sub').textContent = `${cls.grade} • ${cls.subject}${cls.schedule_text ? ' • ' + cls.schedule_text : ''}${makeupDue ? ' • ' + makeupDue + ' Makeup Due' : ''}`;
 
       // Direct WhatsApp Link
       const waBtn = document.getElementById('btn-direct-wa');
@@ -1073,7 +1221,19 @@
               </div>
             `;
           }
-          // Attachment
+          // Attachment or Quick Doubt Message
+          if (item.description === '__msg__') {
+            const sender = app.profilesById[item.uploaded_by];
+            const isMine = item.uploaded_by === app.user?.id;
+            return `
+              <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                <div class="max-w-xs sm:max-w-md rounded-2xl px-3.5 py-2.5 text-xs shadow-sm ${isMine ? 'bg-vk-plum text-white' : 'bg-white border border-vk text-vk-plum-deep'}">
+                  <div class="text-[10px] ${isMine ? 'text-pink-200' : 'text-vk-plum'} font-semibold mb-0.5">${sender ? sender.full_name : 'Message'} • ${fmtDate(item.created_at)}</div>
+                  <div>${item.title}</div>
+                </div>
+              </div>
+            `;
+          }
           if (item.kind === 'note') {
             return `
               <div class="flex justify-end">
@@ -1191,8 +1351,10 @@
       document.getElementById('admin-tab-sessions').classList.toggle('hidden', app.adminTab !== 'sessions');
       document.getElementById('admin-tab-fees').classList.toggle('hidden', app.adminTab !== 'fees');
       document.getElementById('admin-tab-feepaid').classList.toggle('hidden', app.adminTab !== 'feepaid');
+      document.getElementById('admin-tab-leads').classList.toggle('hidden', app.adminTab !== 'leads');
       document.getElementById('admin-tab-users').classList.toggle('hidden', app.adminTab !== 'users');
       renderAdminFeePaid();
+      renderAdminLeads();
 
       const teacherList = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
       const studentList = Object.values(app.profilesById).filter(p => p.role === 'student');
@@ -1352,9 +1514,23 @@
                   </div>
                   <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-vk-plum shrink-0"></i>
                 </button>
-                ${isOpen ? `
-                  <div class="px-4 pb-3 pt-1 space-y-2.5 bg-vk-bg/60 border-t border-pink-50">
+                ${isOpen ? (() => {
+                  const thisMonth = new Date().toISOString().slice(0, 7);
+                  const courseIds = new Set(g.courses.map(x => x.id));
+                  const studSessions = app.sessions.filter(s => courseIds.has(s.class_id) && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status));
+                  const totalHrsAll = studSessions.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+                  const totalHrsMo = studSessions.filter(s => String(s.created_at || '').startsWith(thisMonth)).reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+                  return `
+                  <div class="px-4 pb-3 pt-2 space-y-2.5 bg-vk-bg/60 border-t border-pink-50">
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-vk text-xs">
+                      <span class="font-semibold text-vk-plum-deep">Total Verified Hours</span>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full bg-vk-soft text-vk-plum font-bold">${totalHrsMo.toFixed(1)} hrs this month</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-vk-bg border border-vk text-gray-600 font-semibold">${totalHrsAll.toFixed(1)} hrs overall</span>
+                      </div>
+                    </div>
                     ${g.courses.map(c => {
+                      const cHrsMo = studSessions.filter(s => s.class_id === c.id && String(s.created_at || '').startsWith(thisMonth)).reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
                       const linkedIds = app.classMembers.filter(m => m.class_id === c.id).map(m => m.student_id);
                       const availableStudents = studentList.filter(s => !linkedIds.includes(s.id));
                       const modeVal = getMode(c);
@@ -1367,13 +1543,16 @@
                       return `
                         <div class="p-3 rounded-xl bg-white border border-vk space-y-2 text-xs">
                           <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <div class="font-bold text-vk-plum-deep">${c.subject} <span class="font-normal text-gray-500">• ${c.grade} • ₹${c.hourly_rate}/hr</span></div>
+                            <div class="font-bold text-vk-plum-deep">${c.subject} <span class="font-normal text-gray-500">• ${c.grade} • ₹${c.hourly_rate}/hr • <strong class="text-vk-plum">${cHrsMo.toFixed(1)} hrs</strong> this mo</span></div>
                             <div class="flex items-center gap-1">
                               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${modeVal === 'home' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-blue-800 border border-blue-200'}">${getModeLabel(modeVal)}</span>
                               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-vk-soft text-vk-plum uppercase">${getDivision(c) === 'school' ? (getGradeNum(c) || 'Class 1-12') : getDivision(c)}</span>
                             </div>
                           </div>
-                          <div class="flex flex-wrap items-center gap-1.5">${linkedChips}</div>
+                          <div class="flex flex-wrap items-center justify-between gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">${linkedChips}</div>
+                            <button type="button" data-delete-course="${c.id}" class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold hover:bg-rose-100">Delete Course</button>
+                          </div>
                           <div class="flex flex-wrap items-center gap-2 pt-1">
                             <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
                               <span class="text-[11px]">Classes/mo:</span>
@@ -1397,7 +1576,7 @@
                       `;
                     }).join('')}
                   </div>
-                ` : ''}
+                `; })() : ''}
               </div>
             `;
           }).join('')
@@ -1454,6 +1633,15 @@
           loadAllData();
         });
       });
+      document.querySelectorAll('[data-delete-course]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this course permanently? This also removes its linked attendance log.')) return;
+          const { error } = await sb.from('classes').delete().eq('id', btn.dataset.deleteCourse);
+          if (error) { showToast('Delete failed: ' + error.message, 'amber'); return; }
+          showToast('Course deleted.', 'green');
+          loadAllData();
+        });
+      });
 
       document.getElementById('admin-flag-count').textContent = `${flagged.length} Needs Review`;
       document.getElementById('admin-sessions-tbody').innerHTML = app.sessions.slice().reverse().map(s => {
@@ -1481,11 +1669,30 @@
       });
 
       document.getElementById('admin-profiles-list').innerHTML = Object.values(app.profilesById).map(p => `
-        <div class="px-4 py-3 flex items-center justify-between text-xs">
-          <div><div class="font-bold">${p.full_name}</div><div class="text-gray-500">${p.email} • ${p.phone || 'No phone'}</div></div>
-          <span class="px-2.5 py-0.5 rounded-full bg-vk-soft text-vk-plum font-semibold uppercase text-[10px]">${p.role}</span>
+        <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-vk-plum-deep truncate">${p.full_name}</div>
+            <div class="text-gray-500 truncate">${p.email} • ${p.phone || 'No phone'}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full bg-vk-soft text-vk-plum font-semibold uppercase text-[10px]">${p.role}</span>
+            ${p.role !== 'admin' && p.id !== app.user?.id ? `<button type="button" data-remove-user="${p.id}" data-remove-name="${p.full_name}" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold hover:bg-rose-100">Remove</button>` : ''}
+          </div>
         </div>
       `).join('');
+
+      document.querySelectorAll('[data-remove-user]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = btn.dataset.removeUser;
+          const uname = btn.dataset.removeName;
+          if (!confirm(`Remove ${uname}? They will be unlinked from all classes and lose portal access.`)) return;
+          await sb.from('class_members').delete().eq('student_id', uid);
+          const { error } = await sb.from('profiles').delete().eq('id', uid);
+          if (error) { showToast('Could not remove user: ' + error.message, 'amber'); return; }
+          showToast(`${uname} removed.`, 'green');
+          loadAllData();
+        });
+      });
 
       renderFeeCalculator();
     }
@@ -1794,14 +2001,16 @@
         class_type: modeVal === 'online_group' ? 'batch' : 'one_on_one',
         delivery_mode: modeVal,
         division,
+        schedule_text: document.getElementById('enroll-schedule').value.trim(),
         monthly_target: Number(document.getElementById('enroll-target').value) || 12,
         hourly_rate: Number(document.getElementById('enroll-rate').value) || 500,
         parent_phone: document.getElementById('enroll-phone').value.trim(),
         meet_url: document.getElementById('enroll-meet').value.trim()
       };
       let { data: created, error } = await sb.from('classes').insert(payload).select().single();
-      if (error && error.message && (error.message.includes('division') || error.message.includes('delivery_mode'))) {
+      if (error && error.message && (error.message.includes('division') || error.message.includes('delivery_mode') || error.message.includes('schedule_text'))) {
         delete payload.division;
+        delete payload.schedule_text;
         if (error.message.includes('delivery_mode')) delete payload.delivery_mode;
         ({ data: created, error } = await sb.from('classes').insert(payload).select().single());
       }
@@ -1952,6 +2161,7 @@
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-sm text-vk-plum-deep">₹${Number(p.amount_inr || 0).toLocaleString('en-IN')}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPaid ? 'Paid' : 'Pending'}</span>
+                  ${isPaid ? `<button type="button" data-download-receipt="${p.id}" class="px-3 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold hover-vk-plum">Receipt</button>` : ''}
                   <button type="button" data-fp-toggle="${p.id}" data-fp-status="${isPaid ? 'pending' : 'paid'}" class="px-3 py-1 rounded-full border border-vk bg-vk-bg text-[11px] font-semibold text-vk-plum-deep hover:bg-vk-soft">
                     ${isPaid ? 'Mark Pending' : 'Mark Paid'}
                   </button>
@@ -2010,9 +2220,12 @@
                   <div class="font-bold text-vk-plum-deep">${p.billing_month}</div>
                   <div class="text-[11px] text-gray-500">${p.payment_mode || 'UPI'} • ${isPaid ? 'Paid on ' + paidDt : 'Not paid yet'}</div>
                 </div>
-                <div class="text-right">
+                <div class="text-right space-y-1">
                   <div class="font-bold text-sm text-vk-plum-deep">₹${Number(p.amount_inr || 0).toLocaleString('en-IN')}</div>
-                  <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPaid ? 'Paid' : 'Pending'}</span>
+                  <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPaid ? 'Paid' : 'Pending'}</span>
+                    ${isPaid ? `<button type="button" data-download-receipt="${p.id}" class="ml-1 px-2.5 py-0.5 rounded-full bg-vk-plum text-white text-[10px] font-semibold hover-vk-plum">Download Receipt</button>` : ''}
+                  </div>
                 </div>
               </div>
             `;
@@ -2020,6 +2233,426 @@
         : `<div class="p-5 text-center text-xs text-gray-500 bg-vk-bg rounded-xl border border-vk">No fee records posted for this course yet.</div>`;
       document.getElementById('modal-parent-fees').classList.remove('hidden');
       lucide.createIcons();
+    });
+
+    // ---------- WEEKLY UNIT QUIZZES (20 Qns / Unit • Auto-Graded • 7-Day Expiry) ----------
+    let activeQuiz = null;
+    app.quizzes = [];
+    app.quizAttempts = [];
+
+    function parseQuizQuestions(raw) {
+      const cleaned = String(raw || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+      if (cleaned.startsWith('[')) {
+        const arr = JSON.parse(cleaned);
+        if (Array.isArray(arr) && arr.length) return arr.map(q => ({
+          q: String(q.q || q.question || '').trim(),
+          options: (q.options || []).map(String),
+          answer: typeof q.answer === 'number' ? q.answer : Math.max(0, ['a','b','c','d'].indexOf(String(q.answer).toLowerCase().trim()))
+        })).filter(x => x.q && x.options.length >= 2);
+      }
+      const blocks = cleaned.split(/\n(?=\s*\d+[\.\)]\s)/).map(b => b.trim()).filter(Boolean);
+      const out = [];
+      for (const b of blocks) {
+        const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
+        const qText = lines[0].replace(/^\d+[\.\)]\s*/, '');
+        const opts = [];
+        let ans = 0;
+        for (const l of lines.slice(1)) {
+          const om = l.match(/^[A-Da-d][\)\.:]\s*(.+)$/);
+          if (om) { opts.push(om[1].trim()); continue; }
+          const am = l.match(/^(?:answer|ans|correct)\s*[:\-]\s*([A-Da-d])/i);
+          if (am) ans = 'abcd'.indexOf(am[1].toLowerCase());
+        }
+        if (qText && opts.length >= 2) out.push({ q: qText, options: opts, answer: Math.max(0, ans) });
+      }
+      return out;
+    }
+
+    async function loadQuizzes() {
+      const nowIso = new Date().toISOString();
+      const [qRes, aRes] = await Promise.all([
+        sb.from('quizzes').select('*').gt('expires_at', nowIso).order('created_at', { ascending: false }),
+        sb.from('quiz_attempts').select('*').order('created_at', { ascending: false })
+      ]);
+      if (qRes.error && qRes.error.message && qRes.error.message.includes('quizzes')) {
+        document.getElementById('quiz-list-view').innerHTML = `<div class="p-4 text-center text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl">Run the 1-time Weekly Quiz SQL setup once to activate unit quizzes.</div>`;
+        return;
+      }
+      app.quizzes = qRes.data || [];
+      app.quizAttempts = aRes.data || [];
+      renderQuizList();
+    }
+
+    function renderQuizList() {
+      const isStaff = app.profile.role === 'admin' || app.profile.role === 'teacher';
+      document.getElementById('quiz-creator-panel').classList.toggle('hidden', !isStaff);
+      document.getElementById('quiz-list-view').classList.remove('hidden');
+      document.getElementById('quiz-runner-view').classList.add('hidden');
+
+      const studentGrades = new Set(app.classes.map(c => {
+        const m = String(c.grade || '').match(/class\s*(1[0-2]|[1-9])\b/i);
+        return m ? `Class ${m[1]}` : c.grade;
+      }));
+      const visible = isStaff ? app.quizzes : app.quizzes.filter(q => !studentGrades.size || studentGrades.has(q.grade));
+
+      const el = document.getElementById('quiz-list-view');
+      el.innerHTML = visible.length
+        ? visible.map(q => {
+            const qList = Array.isArray(q.questions) ? q.questions : [];
+            const myAttempt = app.quizAttempts.find(a => a.quiz_id === q.id && a.student_id === app.user?.id);
+            const allAttempts = app.quizAttempts.filter(a => a.quiz_id === q.id);
+            const expDays = Math.max(1, Math.ceil((new Date(q.expires_at) - Date.now()) / 86400000));
+            const waMsg = encodeURIComponent(`Hi! A new ${q.grade} ${q.subject} quiz (${q.unit_title} — ${qList.length} Qns) is now live on the VidyaKalvi Academy app. Please complete it within ${expDays} days!`);
+            return `
+              <div class="p-3.5 rounded-2xl border border-vk bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-bold text-vk-plum-deep">${q.grade} • ${q.subject} — ${q.unit_title}</div>
+                  <div class="text-[11px] text-gray-500">${qList.length} Questions • Expires in ${expDays} day(s)${isStaff ? ` • ${allAttempts.length} attempt(s)` : ''}</div>
+                  ${myAttempt ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">✓ Score: ${myAttempt.score}/${myAttempt.total} (${Math.round((myAttempt.score / Math.max(1, myAttempt.total)) * 100)}%)</div>` : ''}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                  ${!isStaff ? `<button type="button" data-start-quiz="${q.id}" class="px-3.5 py-1.5 rounded-full bg-vk-plum text-white font-semibold hover-vk-plum">${myAttempt ? 'Retake' : 'Start Quiz'}</button>` : ''}
+                  ${isStaff ? `<a href="https://wa.me/?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Notify WA</a>` : ''}
+                  ${isStaff ? `<button type="button" data-del-quiz="${q.id}" class="px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">Delete</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="p-6 text-center text-xs text-gray-400 bg-vk-bg rounded-xl border border-vk">No active unit quizzes right now.</div>`;
+
+      el.querySelectorAll('[data-start-quiz]').forEach(btn => {
+        btn.addEventListener('click', () => startQuiz(btn.dataset.startQuiz));
+      });
+      el.querySelectorAll('[data-del-quiz]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Delete this unit quiz?')) return;
+          const { error } = await sb.from('quizzes').delete().eq('id', btn.dataset.delQuiz);
+          if (error) { showToast('Delete failed: ' + error.message, 'amber'); return; }
+          showToast('Quiz deleted.', 'green');
+          loadQuizzes();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function startQuiz(qid) {
+      activeQuiz = app.quizzes.find(q => q.id === qid);
+      if (!activeQuiz) return;
+      document.getElementById('quiz-list-view').classList.add('hidden');
+      document.getElementById('quiz-creator-panel').classList.add('hidden');
+      document.getElementById('quiz-runner-view').classList.remove('hidden');
+      document.getElementById('qr-result').classList.add('hidden');
+      document.getElementById('btn-submit-quiz').classList.remove('hidden');
+      document.getElementById('qr-title').textContent = `${activeQuiz.grade} • ${activeQuiz.subject} — ${activeQuiz.unit_title}`;
+      const qs = activeQuiz.questions || [];
+      document.getElementById('qr-sub').textContent = `${qs.length} Multiple Choice Questions`;
+      document.getElementById('qr-questions').innerHTML = qs.map((item, idx) => `
+        <div class="p-3 rounded-xl border border-vk bg-vk-bg space-y-2 text-xs" data-qidx="${idx}">
+          <div class="font-bold text-vk-plum-deep">${idx + 1}. ${item.q}</div>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oi) => `
+              <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-pink-100 cursor-pointer hover:bg-vk-soft">
+                <input type="radio" name="qz_q_${idx}" value="${oi}" class="accent-[#7A1F4D]" />
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-open-quizzes').addEventListener('click', () => {
+      document.getElementById('modal-quizzes').classList.remove('hidden');
+      loadQuizzes();
+      lucide.createIcons();
+    });
+    document.getElementById('btn-quiz-back').addEventListener('click', renderQuizList);
+
+    document.getElementById('btn-copy-ai-quiz-prompt').addEventListener('click', () => {
+      const grade = document.getElementById('qz-grade').value;
+      const subj = document.getElementById('qz-subject').value.trim() || 'Science';
+      const unit = document.getElementById('qz-unit').value.trim() || 'Unit 1';
+      const prompt = `Create 20 multiple choice questions for ${grade} ${subj}, ${unit}. Return ONLY a valid JSON array like: [{"q":"Question text","options":["Option A","Option B","Option C","Option D"],"answer":0}] where answer is 0 for A, 1 for B, 2 for C, or 3 for D.`;
+      copyText(prompt);
+      showToast('20-Qn AI prompt copied! Paste it into Gemini.', 'green');
+    });
+
+    document.getElementById('btn-publish-quiz').addEventListener('click', async () => {
+      const grade = document.getElementById('qz-grade').value;
+      const subject = document.getElementById('qz-subject').value.trim();
+      const unit_title = document.getElementById('qz-unit').value.trim();
+      const raw = document.getElementById('qz-raw-input').value;
+      if (!subject || !unit_title || !raw.trim()) { showToast('Enter subject, unit, and paste the questions', 'amber'); return; }
+      let questions = [];
+      try { questions = parseQuizQuestions(raw); } catch (e) { showToast('Could not read questions. Paste the JSON array from Gemini.', 'amber'); return; }
+      if (!questions.length) { showToast('No valid questions found.', 'amber'); return; }
+      const expires_at = new Date(Date.now() + 7 * 86400000).toISOString();
+      const { error } = await sb.from('quizzes').insert({ grade, subject, unit_title, questions, created_by: app.user.id, expires_at });
+      if (error) { showToast('Publish failed: ' + error.message, 'amber'); return; }
+      document.getElementById('qz-raw-input').value = '';
+      document.getElementById('qz-unit').value = '';
+      showToast(`Published ${questions.length}-Qn unit quiz (live 7 days)!`, 'green');
+      loadQuizzes();
+    });
+
+    document.getElementById('btn-submit-quiz').addEventListener('click', async () => {
+      if (!activeQuiz) return;
+      const qs = activeQuiz.questions || [];
+      let score = 0;
+      qs.forEach((item, idx) => {
+        const picked = document.querySelector(`input[name="qz_q_${idx}"]:checked`);
+        const box = document.querySelector(`[data-qidx="${idx}"]`);
+        if (picked && Number(picked.value) === Number(item.answer)) {
+          score++;
+          box.classList.add('border-emerald-400', 'bg-emerald-50');
+        } else {
+          box.classList.add('border-rose-300', 'bg-rose-50');
+          const correctOpt = item.options[item.answer] || '';
+          box.insertAdjacentHTML('beforeend', `<div class="text-[11px] text-emerald-800 font-semibold mt-1">Correct: ${correctOpt}</div>`);
+        }
+      });
+      const pct = Math.round((score / Math.max(1, qs.length)) * 100);
+      const resEl = document.getElementById('qr-result');
+      resEl.textContent = `You scored ${score}/${qs.length} (${pct}%)!`;
+      resEl.classList.remove('hidden');
+      document.getElementById('btn-submit-quiz').classList.add('hidden');
+      await sb.from('quiz_attempts').insert({ quiz_id: activeQuiz.id, student_id: app.user.id, score, total: qs.length });
+      showToast(`Score saved: ${score}/${qs.length}!`, 'green');
+    });
+
+    // ---------- OFFICIAL LETTER-PAD FEE RECEIPT (DOWNLOADABLE ANYTIME AFTER PAID • ZERO QR) ----------
+    function downloadLetterPadReceipt(paymentId) {
+      const p = app.payments.find(x => x.id === paymentId);
+      if (!p || p.status !== 'paid') return;
+      const cls = app.classes.find(c => c.id === p.class_id);
+      const studentLink = app.classMembers.find(m => m.class_id === p.class_id);
+      const studentProf = studentLink ? app.profilesById[studentLink.student_id] : null;
+      const studentName = studentProf ? studentProf.full_name : (cls ? cls.title : 'Student');
+      const receiptNo = 'VK-' + String(p.billing_month || '').replace('-', '') + '-' + String(p.id || '').slice(0, 6).toUpperCase();
+      const paidDate = p.paid_at ? new Date(p.paid_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : new Date().toLocaleDateString('en-IN');
+      const logoUrl = new URL('./logo.png', window.location.href).href;
+
+      const receiptHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fee Receipt — ${receiptNo}</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; background: #FDF7F8; color: #2E0D22; margin: 0; padding: 24px; }
+  .sheet { max-width: 720px; margin: 0 auto; background: #fff; border: 2px solid #7A1F4D; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 30px rgba(46,13,34,0.08); }
+  .letterhead { background: #FDF7F8; border-bottom: 3px solid #7A1F4D; padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .brand img { width: 72px; height: 72px; border-radius: 14px; border: 1px solid #EBD7DE; object-fit: contain; background: #fff; }
+  .brand h1 { margin: 0; font-size: 24px; color: #5B1438; letter-spacing: 0.3px; }
+  .brand p { margin: 3px 0 0; font-family: Arial, sans-serif; font-size: 12px; color: #6B4D5B; }
+  .contact { text-align: right; font-family: Arial, sans-serif; font-size: 11px; color: #5B1438; line-height: 1.6; }
+  .body { padding: 28px; font-family: Arial, sans-serif; }
+  .title-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .title-row h2 { margin: 0; font-size: 18px; letter-spacing: 1px; text-transform: uppercase; color: #7A1F4D; }
+  .stamp { border: 2px solid #047857; color: #047857; padding: 4px 14px; border-radius: 999px; font-weight: 700; font-size: 12px; letter-spacing: 1px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 13px; }
+  th, td { padding: 11px 12px; border-bottom: 1px solid #F0DCE3; text-align: left; }
+  th { background: #FDF7F8; color: #5B1438; font-weight: 700; width: 38%; }
+  .total-row td, .total-row th { background: #FDF7F8; font-size: 16px; font-weight: 700; color: #5B1438; border-top: 2px solid #7A1F4D; border-bottom: 2px solid #7A1F4D; }
+  .footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 36px; padding-top: 16px; border-top: 1px dashed #D9B8C4; font-size: 12px; color: #6B4D5B; gap: 16px; }
+  .sig { text-align: right; }
+  .sig-line { font-family: Georgia, serif; font-size: 15px; font-weight: 700; color: #5B1438; margin-bottom: 4px; }
+  .actions { text-align: center; margin-top: 18px; }
+  .btn { background: #7A1F4D; color: #fff; border: none; padding: 10px 22px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  @media print { body { background: #fff; padding: 0; } .sheet { box-shadow: none; } .actions { display: none; } }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="letterhead">
+      <div class="brand">
+        <img src="${logoUrl}" alt="VidyaKalvi Academy" />
+        <div>
+          <h1>VidyaKalvi Academy</h1>
+          <p>From Dizee Doodle • Learn • Grow • Excel</p>
+        </div>
+      </div>
+      <div class="contact">
+        Chennai, Tamil Nadu<br/>
+        WhatsApp: +91 93606 78227<br/>
+        vidyakalviacademy@gmail.com
+      </div>
+    </div>
+    <div class="body">
+      <div class="title-row">
+        <h2>Official Fee Receipt</h2>
+        <span class="stamp">PAID</span>
+      </div>
+      <table>
+        <tr><th>Receipt Number</th><td>${receiptNo}</td></tr>
+        <tr><th>Date of Payment</th><td>${paidDate}</td></tr>
+        <tr><th>Student Name</th><td>${studentName}</td></tr>
+        <tr><th>Course &amp; Class</th><td>${cls ? `${cls.subject} (${cls.grade})` : 'Tuition Course'}</td></tr>
+        <tr><th>Billing Month</th><td>${p.billing_month}</td></tr>
+        <tr><th>Payment Mode</th><td>${p.payment_mode || 'UPI'}</td></tr>
+        <tr class="total-row"><th>Amount Received</th><td>₹${Number(p.amount_inr || 0).toLocaleString('en-IN')}/-</td></tr>
+      </table>
+      <div class="footer">
+        <div>Thank you for learning with VidyaKalvi Academy.<br/>This is an official computer-generated receipt.</div>
+        <div class="sig">
+          <div class="sig-line">Surya Prakash R</div>
+          Authorised Signatory • VidyaKalvi Academy
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(receiptHtml);
+        win.document.close();
+      } else {
+        const blob = new Blob([receiptHtml], { type: 'text/html' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `VidyaKalvi_Receipt_${receiptNo}.html`;
+        a.click();
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-download-receipt]');
+      if (btn) downloadLetterPadReceipt(btn.dataset.downloadReceipt);
+    });
+
+    // ---------- TUTOR PAYOUT SUMMARY (ADMIN) ----------
+    const _origRenderAdminFeePaid = renderAdminFeePaid;
+    renderAdminFeePaid = function() {
+      _origRenderAdminFeePaid();
+      const thisMonth = new Date().toISOString().slice(0, 7);
+      const tutors = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
+      const savedRates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+      const el = document.getElementById('admin-tutor-payouts');
+      if (!el) return;
+      el.innerHTML = tutors.map(t => {
+        const hrs = app.sessions
+          .filter(s => s.teacher_id === t.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(thisMonth))
+          .reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+        const rate = Number(savedRates[t.id] || 300);
+        const payout = Math.round(hrs * rate);
+        return `
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-vk-plum-deep">${t.full_name}</div>
+              <div class="text-[11px] text-gray-500">${thisMonth} • ${hrs.toFixed(1)} verified hrs</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
+                <span class="text-[10px]">₹/hr:</span>
+                <input type="number" min="50" step="50" value="${rate}" data-tutor-rate="${t.id}" class="w-14 text-center font-bold bg-white border border-vk rounded-full text-xs" />
+              </div>
+              <span class="font-bold text-sm text-emerald-700">₹${payout.toLocaleString('en-IN')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      el.querySelectorAll('[data-tutor-rate]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const rates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+          rates[inp.dataset.tutorRate] = Number(inp.value) || 300;
+          localStorage.setItem('vk_tutor_rates', JSON.stringify(rates));
+          renderAdminFeePaid();
+        });
+      });
+    };
+
+    // ---------- ANNOUNCEMENT BANNER SAVE / CLEAR ----------
+    document.getElementById('btn-save-announcement').addEventListener('click', async () => {
+      const val = document.getElementById('admin-announcement-input').value.trim();
+      const { error } = await sb.from('app_settings').upsert({ key: 'announcement_banner', value: val });
+      if (error) { showToast('Could not post banner: ' + error.message, 'amber'); return; }
+      showToast(val ? 'Announcement posted to all portals!' : 'Announcement cleared.', 'green');
+      loadAllData();
+    });
+    document.getElementById('btn-clear-announcement').addEventListener('click', async () => {
+      const { error } = await sb.from('app_settings').upsert({ key: 'announcement_banner', value: '' });
+      if (error) { showToast('Clear failed: ' + error.message, 'amber'); return; }
+      document.getElementById('admin-announcement-input').value = '';
+      showToast('Announcement cleared.', 'green');
+      loadAllData();
+    });
+
+    // ---------- QUICK DOUBT / MESSAGE BOX ----------
+    document.getElementById('btn-send-quick-msg').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      const inp = document.getElementById('quick-msg-input');
+      const text = inp.value.trim();
+      if (!cls || !text) return;
+      const { error } = await sb.from('attachments').insert({
+        class_id: cls.id, uploaded_by: app.user.id, kind: 'note', title: text, description: '__msg__'
+      });
+      if (error) { showToast('Send failed: ' + error.message, 'amber'); return; }
+      inp.value = '';
+      loadAllData();
+    });
+
+    // ---------- STUDENT LEADS / ENQUIRIES (ADMIN) ----------
+    async function renderAdminLeads() {
+      const el = document.getElementById('admin-leads-list');
+      if (!el) return;
+      const { data, error } = await sb.from('student_leads').select('*').order('created_at', { ascending: false });
+      if (error) {
+        el.innerHTML = `<div class="p-4 text-center text-xs text-amber-800 bg-amber-50">Run the 1-time SQL setup to activate Leads & Enquiries.</div>`;
+        return;
+      }
+      el.innerHTML = (data && data.length)
+        ? data.map(l => `
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-vk-plum-deep">${l.name} <span class="font-normal text-vk-plum">• ${l.grade || ''} ${l.subject || ''}</span></div>
+                <div class="text-[11px] text-gray-500">${l.phone || 'No phone'} • Added ${fmtDate(l.created_at)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select data-lead-status="${l.id}" class="px-2.5 py-1 rounded-full border border-vk bg-vk-bg text-[11px] font-semibold">
+                  ${['New', 'Demo Scheduled', 'Enrolled', 'Closed'].map(st => `<option value="${st}" ${l.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                </select>
+                ${l.phone ? `<a href="https://wa.me/${cleanPhone(l.phone)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-semibold">WA</a>` : ''}
+                <button type="button" data-del-lead="${l.id}" class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">×</button>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="p-6 text-center text-xs text-gray-400">No leads added yet.</div>`;
+
+      el.querySelectorAll('[data-lead-status]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await sb.from('student_leads').update({ status: sel.value }).eq('id', sel.dataset.leadStatus);
+          showToast('Lead status updated!', 'green');
+        });
+      });
+      el.querySelectorAll('[data-del-lead]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await sb.from('student_leads').delete().eq('id', btn.dataset.delLead);
+          showToast('Lead deleted.', 'green');
+          renderAdminLeads();
+        });
+      });
+    }
+
+    document.getElementById('btn-add-lead').addEventListener('click', async () => {
+      const name = document.getElementById('lead-name').value.trim();
+      const grade = document.getElementById('lead-grade').value.trim();
+      const subject = document.getElementById('lead-subject').value.trim();
+      const phone = document.getElementById('lead-phone').value.trim();
+      const status = document.getElementById('lead-status').value;
+      if (!name) { showToast('Enter parent or student name', 'amber'); return; }
+      const { error } = await sb.from('student_leads').insert({ name, grade, subject, phone, status });
+      if (error) { showToast('Could not save lead: ' + error.message, 'amber'); return; }
+      document.getElementById('lead-name').value = '';
+      document.getElementById('lead-grade').value = '';
+      document.getElementById('lead-subject').value = '';
+      document.getElementById('lead-phone').value = '';
+      showToast('Lead saved!', 'green');
+      renderAdminLeads();
     });
 
     initAuth();
