@@ -646,6 +646,7 @@
       profile: null,
       profilesById: {},
       classes: [],
+      classMembers: [],
       sessions: [],
       attachments: [],
       payments: [],
@@ -746,17 +747,22 @@
 
     async function loadAllData() {
       if (!app.profile) return;
-      const [profsRes, clsRes, sessRes, attRes, setRes] = await Promise.all([
+      const [profsRes, clsRes, memRes, sessRes, attRes, setRes] = await Promise.all([
         sb.from('profiles').select('*'),
         sb.from('classes').select('*').order('created_at', { ascending: false }),
+        sb.from('class_members').select('*'),
         sb.from('sessions').select('*').order('created_at', { ascending: true }).limit(200),
         sb.from('attachments').select('*').order('created_at', { ascending: true }).limit(200),
         sb.from('app_settings').select('*')
       ]);
 
+      if (clsRes.error) showToast('Could not load classes: ' + clsRes.error.message, 'amber');
+      if (memRes.error) showToast('Could not load enrollments: ' + memRes.error.message, 'amber');
+
       app.profilesById = {};
       (profsRes.data || []).forEach(p => { app.profilesById[p.id] = p; });
       app.classes = clsRes.data || [];
+      app.classMembers = memRes.data || [];
       app.sessions = sessRes.data || [];
       app.attachments = attRes.data || [];
       const diffSetting = (setRes.data || []).find(s => s.key === 'max_diff_seconds');
@@ -1084,12 +1090,24 @@
       document.getElementById('admin-tab-users').classList.toggle('hidden', app.adminTab !== 'users');
 
       const teacherList = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
+      const studentList = Object.values(app.profilesById).filter(p => p.role === 'student');
       document.getElementById('admin-courses-list').innerHTML = app.classes.length
-        ? app.classes.map(c => `
+        ? app.classes.map(c => {
+          const linkedIds = app.classMembers.filter(m => m.class_id === c.id).map(m => m.student_id);
+          const linkedChips = linkedIds.length
+            ? linkedIds.map(sid => {
+                const sp = app.profilesById[sid];
+                const label = sp ? sp.full_name : 'Student';
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-semibold">${label}<button type="button" data-unlink-cid="${c.id}" data-unlink-sid="${sid}" class="ml-0.5 text-emerald-700 hover:text-red-600 font-bold" title="Unlink">×</button></span>`;
+              }).join(' ')
+            : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold">No student linked yet</span>`;
+          const availableStudents = studentList.filter(s => !linkedIds.includes(s.id));
+          return `
           <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div>
+            <div class="space-y-1">
               <div class="font-bold text-vk-plum-deep">${c.title} <span class="text-vk-plum font-normal">• ${c.subject}</span></div>
               <div class="text-[11px] text-gray-500">${c.grade} • ₹${c.hourly_rate}/hr • Parent: ${c.parent_phone || 'Not set'}</div>
+              <div class="flex flex-wrap items-center gap-1">${linkedChips}</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
@@ -1099,23 +1117,48 @@
               <select data-edit-teacher="${c.id}" class="px-3 py-1 rounded-full border border-vk bg-vk-bg text-xs font-semibold">
                 ${teacherList.map(t => `<option value="${t.id}" ${c.teacher_id === t.id ? 'selected' : ''}>${t.full_name}</option>`).join('')}
               </select>
+              ${availableStudents.length ? `
+              <select data-link-student="${c.id}" class="px-3 py-1 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-900 text-xs font-semibold">
+                <option value="">+ Link Student</option>
+                ${availableStudents.map(s => `<option value="${s.id}">${s.full_name} (${s.email})</option>`).join('')}
+              </select>` : ''}
             </div>
           </div>
-        `).join('')
+        `;
+        }).join('')
         : `<div class="p-6 text-center text-xs text-gray-400">No courses created yet. Click <strong>Add Course / Class</strong> above!</div>`;
 
       document.querySelectorAll('[data-edit-target]').forEach(inp => {
         inp.addEventListener('change', async () => {
           const val = Math.max(1, Math.min(31, Number(inp.value) || 12));
-          await sb.from('classes').update({ monthly_target: val }).eq('id', inp.dataset.editTarget);
+          const { error } = await sb.from('classes').update({ monthly_target: val }).eq('id', inp.dataset.editTarget);
+          if (error) { showToast('Update failed: ' + error.message, 'amber'); return; }
           showToast(`Updated to ${val} classes/month`, 'green');
           loadAllData();
         });
       });
       document.querySelectorAll('[data-edit-teacher]').forEach(sel => {
         sel.addEventListener('change', async () => {
-          await sb.from('classes').update({ teacher_id: sel.value }).eq('id', sel.dataset.editTeacher);
+          const { error } = await sb.from('classes').update({ teacher_id: sel.value }).eq('id', sel.dataset.editTeacher);
+          if (error) { showToast('Reassign failed: ' + error.message, 'amber'); return; }
           showToast('Tutor reassigned!', 'green');
+          loadAllData();
+        });
+      });
+      document.querySelectorAll('[data-link-student]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          if (!sel.value) return;
+          const { error } = await sb.from('class_members').upsert({ class_id: sel.dataset.linkStudent, student_id: sel.value }, { onConflict: 'class_id,student_id' });
+          if (error) { showToast('Could not link student: ' + error.message, 'amber'); return; }
+          showToast('Student linked to course!', 'green');
+          loadAllData();
+        });
+      });
+      document.querySelectorAll('[data-unlink-cid]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const { error } = await sb.from('class_members').delete().eq('class_id', btn.dataset.unlinkCid).eq('student_id', btn.dataset.unlinkSid);
+          if (error) { showToast('Could not unlink: ' + error.message, 'amber'); return; }
+          showToast('Student unlinked from course.', 'green');
           loadAllData();
         });
       });
@@ -1447,10 +1490,24 @@
       }).select().single();
       if (error) { showToast(error.message, 'amber'); return; }
       if (student_id && created) {
-        await sb.from('class_members').insert({ class_id: created.id, student_id });
+        const { error: memErr } = await sb.from('class_members').upsert(
+          { class_id: created.id, student_id },
+          { onConflict: 'class_id,student_id' }
+        );
+        if (memErr) {
+          showToast('Course saved, but student link failed: ' + memErr.message, 'amber');
+          document.getElementById('modal-enroll').classList.add('hidden');
+          loadAllData();
+          return;
+        }
       }
+      document.getElementById('enroll-title').value = '';
+      document.getElementById('enroll-subject').value = '';
+      document.getElementById('enroll-grade').value = '';
+      document.getElementById('enroll-phone').value = '';
+      document.getElementById('enroll-meet').value = '';
       document.getElementById('modal-enroll').classList.add('hidden');
-      showToast('Course created & enrolled!', 'green');
+      showToast(student_id ? 'Course created & student linked!' : 'Course created! Link a student anytime from the course card.', 'green');
       loadAllData();
     });
 

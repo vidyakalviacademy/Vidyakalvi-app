@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vidyakalvi-pwa-v1';
+const CACHE_NAME = 'vidyakalvi-pwa-v2';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -16,7 +16,23 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('supabase.co')) return; // Always live for Supabase
+  const url = event.request.url;
+  if (url.includes('supabase.co')) return; // Always live for Supabase
+
+  // Network-first for HTML/navigation so GitHub updates load immediately
+  if (event.request.mode === 'navigate' || url.endsWith('.html') || url.endsWith('/Vidyakalvi-app/')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(event.request).then((cached) => cached || fetch(event.request))
   );
