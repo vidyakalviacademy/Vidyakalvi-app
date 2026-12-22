@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#7A1F4D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>VidyaKalvi Academy — Class Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    :root {
+      --vk-bg: #FDF7F8;
+      --vk-plum: #7A1F4D;
+      --vk-plum-dark: #5B1438;
+      --vk-plum-deep: #2E0D22;
+      --vk-border: #EDD9E1;
+      --vk-soft: #F8ECF0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--vk-bg);
+      color: var(--vk-plum-deep);
+      margin: 0;
+    }
+    .bg-vk-bg { background-color: var(--vk-bg); }
+    .bg-vk-plum { background-color: var(--vk-plum); }
+    .bg-vk-plum-dark { background-color: var(--vk-plum-dark); }
+    .bg-vk-plum-deep { background-color: var(--vk-plum-deep); }
+    .bg-vk-soft { background-color: var(--vk-soft); }
+    .text-vk-plum { color: var(--vk-plum); }
+    .text-vk-plum-deep { color: var(--vk-plum-deep); }
+    .border-vk { border-color: var(--vk-border); }
+    .hover-vk-plum:hover { background-color: var(--vk-plum-dark); }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #DFC3CE; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden bg-vk-bg text-vk-plum-deep">
+
+  <!-- LOGIN SCREEN (Invite-Only Production Auth) -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-vk-bg flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-white border border-vk rounded-3xl shadow-xl p-6 sm:p-8 space-y-5 my-auto">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 mx-auto rounded-full bg-vk-plum text-white flex items-center justify-center font-bold text-xl shadow-sm">VK</div>
+        <h1 class="text-xl font-bold text-vk-plum-deep">VidyaKalvi Academy</h1>
+        <p class="text-xs text-gray-500">From Dizee Doodle • Class Attendance, Notes &amp; Billing Portal</p>
+      </div>
+
+      <form id="login-form" class="space-y-3.5">
+        <div>
+          <label for="login-email" class="block text-xs font-semibold text-vk-plum-deep mb-1">Email Address</label>
+          <input id="login-email" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-4 py-2.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div>
+          <label for="login-pass" class="block text-xs font-semibold text-vk-plum-deep mb-1">Password</label>
+          <input id="login-pass" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-2.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div id="login-error" class="hidden text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+        <button id="btn-login-submit" type="submit" class="w-full py-2.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum transition-colors shadow-sm">
+          Sign In
+        </button>
+      </form>
+
+      <div class="text-center">
+        <button id="btn-magic-link" type="button" class="text-xs font-semibold text-vk-plum hover:underline">
+          Or send a one-tap Magic Link to my email
+        </button>
+      </div>
+
+      <div class="text-center text-[11px] text-gray-400 flex items-center justify-center gap-1.5 pt-1 border-t border-vk">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span>Invite-only portal • Contact VidyaKalvi (+91 93606 78227) for access</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="bg-white border-b border-vk px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-full bg-vk-plum text-white flex items-center justify-center font-bold text-sm shrink-0">VK</div>
+      <div class="leading-tight truncate">
+        <div class="font-bold text-sm sm:text-base text-vk-plum-deep truncate">VidyaKalvi Academy</div>
+        <div id="header-role-sub" class="text-[11px] text-vk-plum font-medium truncate">Class Tracker</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-vk-soft border border-vk text-xs font-semibold text-vk-plum-deep">
+        <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-vk-plum text-white text-[10px] flex items-center justify-center font-bold">VK</span>
+        <span id="header-user-name">Loading...</span>
+      </div>
+      <button id="btn-refresh" type="button" class="p-2 rounded-full border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft" title="Refresh">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+      </button>
+      <button id="btn-sign-out" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
+        <i data-lucide="log-out" class="w-3.5 h-3.5 text-vk-plum"></i> <span class="hidden sm:inline">Sign Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CHAT WORKSPACE (Teacher & Student/Parent) -->
+  <main id="chat-workspace" class="hidden flex-1 flex min-h-0 overflow-hidden">
+    <aside id="sidebar-panel" class="w-full md:w-80 lg:w-96 bg-white border-r border-vk flex flex-col min-h-0 shrink-0">
+      <div class="p-3 border-b border-vk space-y-2">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-vk-plum/60 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" placeholder="Search classes, subjects..." class="w-full pl-9 pr-4 py-2 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+        </div>
+        <div id="filter-chips" class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" data-filter="all" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-plum text-white shrink-0">All</button>
+          <button type="button" data-filter="one_on_one" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">1-on-1</button>
+          <button type="button" data-filter="batch" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">Small Batch</button>
+          <button type="button" data-filter="live" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">Live Now</button>
+        </div>
+      </div>
+      <div id="contact-list" class="flex-1 overflow-y-auto scrollbar-thin divide-y divide-pink-50"></div>
+      <div class="p-2.5 border-t border-vk bg-vk-bg text-[11px] text-vk-plum-deep/75 flex items-center justify-between">
+        <span id="sidebar-footer-count">0 classes</span>
+        <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+          <i data-lucide="shield-check" class="w-3 h-3"></i> Private Inbox
+        </span>
+      </div>
+    </aside>
+
+    <section id="detail-panel" class="hidden md:flex flex-1 flex-col min-w-0 min-h-0 bg-vk-bg relative">
+      <div id="empty-detail-state" class="flex-1 flex items-center justify-center p-6 text-center text-xs text-gray-500">
+        Select a class from the left to view attendance, live timer, and shared notes.
+      </div>
+
+      <div id="active-detail-wrap" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="bg-white border-b border-vk px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btn-mobile-back" type="button" class="md:hidden p-1.5 rounded-full hover:bg-vk-soft text-vk-plum-deep" aria-label="Back">
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <button id="btn-open-profile" type="button" class="flex items-center gap-2.5 text-left min-w-0 group">
+              <div id="active-avatar" class="w-10 h-10 rounded-full bg-vk-soft text-vk-plum font-bold text-sm flex items-center justify-center shrink-0 border border-vk">VK</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <h2 id="active-name" class="font-bold text-sm sm:text-base text-vk-plum-deep truncate group-hover:underline">Class</h2>
+                  <span id="active-type-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-vk-soft text-vk-plum shrink-0">1-on-1</span>
+                </div>
+                <p id="active-sub" class="text-xs text-gray-500 truncate"></p>
+              </div>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <a id="btn-direct-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+              <i data-lucide="message-circle" class="w-3.5 h-3.5 text-emerald-600"></i> <span id="direct-wa-label" class="hidden sm:inline">WhatsApp</span>
+            </a>
+            <button id="btn-report-noshow" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Tutor Absent?</span>
+            </button>
+            <button id="btn-log-leave" type="button" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
+              <i data-lucide="calendar-off" class="w-3.5 h-3.5 text-amber-600"></i> Holiday
+            </button>
+            <a id="btn-meet-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden lg:inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
+              <i data-lucide="video" class="w-3.5 h-3.5 text-vk-plum"></i> Meet
+            </a>
+            <button id="btn-toggle-info" type="button" class="p-2 rounded-full border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft" title="Profile & Notes Gallery">
+              <i data-lucide="folder-open" class="w-4 h-4 text-vk-plum"></i>
+            </button>
+            <button id="btn-primary-session" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shadow-sm">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i> Start Class
+            </button>
+          </div>
+        </div>
+
+        <div id="live-banner" class="hidden bg-white border-b border-vk px-3 sm:px-5 py-3 shrink-0 shadow-sm"></div>
+        <div id="timeline-feed" class="flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-4 space-y-3"></div>
+
+        <div class="bg-white border-t border-vk px-3 sm:px-5 py-2.5 shrink-0">
+          <div id="teacher-composer" class="flex items-center gap-2">
+            <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0">
+              <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Share Note / Drive Link
+            </button>
+            <button id="btn-log-leave-mobile" type="button" class="sm:hidden px-3 py-2 rounded-full text-xs font-semibold bg-vk-soft text-amber-800 shrink-0">Holiday</button>
+          </div>
+          <div id="student-composer" class="hidden flex flex-wrap items-center justify-between gap-2">
+            <button id="btn-open-hw-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Upload Homework Photo
+            </button>
+            <button id="btn-report-noshow-bar" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 shrink-0">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Tutor Didn't Join? Alert VidyaKalvi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide-over Profile & Notes Drawer -->
+      <div id="info-drawer" class="hidden absolute inset-y-0 right-0 w-full sm:w-80 lg:w-96 bg-white border-l border-vk shadow-xl z-20 flex flex-col">
+        <div class="px-4 py-3 border-b border-vk flex items-center justify-between">
+          <h3 class="font-bold text-sm text-vk-plum-deep">Profile, Progress &amp; Notes</h3>
+          <button id="btn-close-info" type="button" class="p-1.5 rounded-full hover:bg-vk-soft">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="info-drawer-body" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADMIN DASHBOARD WORKSPACE -->
+  <main id="admin-workspace" class="hidden flex-1 overflow-y-auto scrollbar-thin p-4 sm:p-6">
+    <div class="max-w-6xl mx-auto space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-vk-plum-deep">Admin Control Center — VidyaKalvi Academy</h1>
+          <p class="text-xs text-gray-600">Live Supabase database • Attendance logs, classes/month, Fee Calculator &amp; WhatsApp billing.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button id="btn-open-enroll" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
+            <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Course / Class
+          </button>
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Payout CSV
+          </button>
+          <button id="btn-export-backup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i> Backup JSON
+          </button>
+          <button id="btn-run-cleanup" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Cleanup &amp; Auto-Close
+          </button>
+        </div>
+      </div>
+
+      <div id="admin-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="flex items-center gap-2 border-b border-vk pb-2 overflow-x-auto">
+        <button type="button" data-admin-tab="sessions" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white whitespace-nowrap">Sessions &amp; Courses</button>
+        <button type="button" data-admin-tab="fees" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 whitespace-nowrap">Fee Calculator &amp; WhatsApp Billing</button>
+        <button type="button" data-admin-tab="users" class="admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 whitespace-nowrap">Teachers &amp; Parents Directory</button>
+      </div>
+
+      <!-- TAB 1: Sessions & Courses -->
+      <div id="admin-tab-sessions" class="space-y-4">
+        <div class="bg-white border border-vk rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-vk-plum-deep">Automatic Server-Time Match Rule</div>
+            <div class="text-xs text-gray-500">Saved live in Supabase. Sessions with a larger gap are flagged for review.</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="tolerance-select" class="text-xs font-semibold">Max Diff:</label>
+            <select id="tolerance-select" class="px-3 py-1.5 rounded-full border border-vk bg-vk-bg text-xs font-semibold">
+              <option value="60">1 minute (Strict)</option>
+              <option value="120">2 minutes</option>
+              <option value="180">3 minutes</option>
+              <option value="300">5 minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk flex items-center justify-between">
+            <h2 class="text-sm font-bold text-vk-plum-deep">Students, Courses &amp; Monthly Class Limits</h2>
+            <span class="text-[11px] text-gray-500">Edit Classes/mo anytime</span>
+          </div>
+          <div id="admin-courses-list" class="divide-y divide-pink-50"></div>
+        </div>
+
+        <div class="bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk flex items-center justify-between">
+            <h2 class="text-sm font-bold text-vk-plum-deep">Master Session Verification Log</h2>
+            <span id="admin-flag-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Needs Review</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-vk-bg text-vk-plum-deep/75 border-b border-vk">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Date &amp; Course</th>
+                  <th class="px-4 py-2.5 font-semibold">Teacher</th>
+                  <th class="px-4 py-2.5 font-semibold">Tutor / Student</th>
+                  <th class="px-4 py-2.5 font-semibold">Status</th>
+                  <th class="px-4 py-2.5 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-sessions-tbody" class="divide-y divide-pink-50"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Fee Calculator & WhatsApp Billing -->
+      <div id="admin-tab-fees" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-white border border-vk rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-vk-plum-deep">Parent-Friendly Fee Calculator</h2>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">1h 15m → 1 hr Grace</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Course / Student</label>
+                <select id="fee-course-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Hourly Rate (₹/hr)</label>
+                <input id="fee-rate-input" type="number" min="100" step="50" value="500" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Billing Cycle</label>
+                <select id="fee-plan-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+                  <option value="monthly">Monthly (Standard)</option>
+                  <option value="quarterly">Quarterly (10% Discount)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Rounding Rule</label>
+                <select id="fee-rounding-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+                  <option value="friendly_hr">Whole Hour Friendly (1h 15m → 1 hr)</option>
+                  <option value="friendly_half">Half-Hour Floor</option>
+                  <option value="exact">Exact Verified Minutes</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Manual Adjustment (₹)</label>
+                <input id="fee-adjust-input" type="number" step="50" value="0" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+              </div>
+              <label class="flex items-center gap-2 text-xs text-vk-plum-deep pb-2 cursor-pointer">
+                <input id="fee-include-progress" type="checkbox" checked class="accent-pink-800" />
+                Include Monthly Progress Note
+              </label>
+            </div>
+            <div class="border border-vk rounded-xl overflow-hidden">
+              <div class="bg-vk-bg px-3 py-2 text-[11px] font-semibold flex justify-between">
+                <span>Verified Class Dates</span>
+                <span>Exact → Billed</span>
+              </div>
+              <div id="fee-dates-list" class="divide-y divide-pink-50 max-h-44 overflow-y-auto scrollbar-thin"></div>
+            </div>
+            <div id="fee-payment-bar" class="bg-vk-bg border border-vk rounded-xl p-3 flex flex-wrap items-center justify-between gap-2"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white border border-vk rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-vk-plum-deep">WhatsApp Message Preview</h3>
+              <span id="fee-total-pill" class="text-sm font-bold text-vk-plum">₹0</span>
+            </div>
+            <pre id="wa-preview-box" class="flex-1 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-[11px] leading-relaxed font-sans whitespace-pre-wrap text-gray-800 overflow-y-auto scrollbar-thin"></pre>
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-copy-wa" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold border border-vk bg-white hover:bg-vk-soft">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+              </button>
+              <a id="btn-send-wa" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Teachers & Parents Directory -->
+      <div id="admin-tab-users" class="hidden space-y-4">
+        <div class="bg-vk-soft border border-vk rounded-2xl p-4 text-xs text-vk-plum-deep space-y-1">
+          <div class="font-bold">How to add a new Teacher or Parent (Invite-Only):</div>
+          <div>1. In Supabase Dashboard → <strong>Authentication → Users → Add user</strong>, create their email &amp; password (tick Auto Confirm) and copy their UID.</div>
+          <div>2. Add their profile row in Supabase (or Table Editor → <code>profiles</code>) with role <code>teacher</code> or <code>student</code>, then click <strong>+ Add Course / Class</strong> here to link them!</div>
+        </div>
+        <div class="bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk">
+            <h2 class="text-sm font-bold text-vk-plum-deep">All Registered Profiles</h2>
+          </div>
+          <div id="admin-profiles-list" class="divide-y divide-pink-50"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: Add Course / Class (Admin) -->
+  <div id="modal-enroll" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-md w-full p-5 space-y-3.5 shadow-xl max-h-[90vh] overflow-y-auto scrollbar-thin">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-vk-plum-deep">Create New Course / Enroll Student</h3>
+        <button type="button" data-close-modal="modal-enroll" class="p-1 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Student / Batch Display Name</label>
+          <input id="enroll-title" type="text" placeholder="e.g., Aarav Karthik" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Course / Subject</label>
+            <input id="enroll-subject" type="text" placeholder="e.g., Maths Mastery" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Grade / Class</label>
+            <input id="enroll-grade" type="text" placeholder="e.g., Class 10 CBSE" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Assign Teacher</label>
+            <select id="enroll-teacher" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Enroll Student Login</label>
+            <select id="enroll-student" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Classes / Mo</label>
+            <input id="enroll-target" type="number" min="1" max="31" value="12" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Rate (₹/hr)</label>
+            <input id="enroll-rate" type="number" min="100" step="50" value="500" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Format</label>
+            <select id="enroll-type" class="w-full px-2 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="one_on_one">1-on-1</option>
+              <option value="batch">Small Batch</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Parent WhatsApp (10 digits)</label>
+            <input id="enroll-phone" type="tel" placeholder="9840123456" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Google Meet Link (Optional)</label>
+            <input id="enroll-meet" type="url" placeholder="https://meet.google.com/..." class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-enroll" class="px-4 py-2 rounded-full text-xs font-semibold border border-vk">Cancel</button>
+        <button id="btn-submit-enroll" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum">Save Course</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: End Class -->
+  <div id="modal-end-class" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-md w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-vk-plum-deep">End Class &amp; Log Topic Covered</h3>
+        <button type="button" data-close-modal="modal-end-class" class="p-1 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Topic Covered Today</label>
+          <input id="end-topic-input" type="text" placeholder="e.g., Quadratic Equations — Ex 4.3" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Optional Note (if time differed)</label>
+          <input id="end-reason-input" type="text" placeholder="e.g., Extended 10 mins for doubts" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-end-class" class="px-4 py-2 rounded-full text-xs font-semibold border border-vk">Cancel</button>
+        <button id="btn-confirm-end-class" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">End Class</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Holiday / No Class -->
+  <div id="modal-leave" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-md w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-vk-plum-deep">Log Holiday / No Class</h3>
+        <button type="button" data-close-modal="modal-leave" class="p-1 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Reason</label>
+          <select id="leave-reason-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl">
+            <option value="Student Absent">Student Absent</option>
+            <option value="Tutor Leave">Tutor Leave</option>
+            <option value="Public Holiday">Public Holiday</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Makeup Date (Optional)</label>
+          <input id="leave-makeup-input" type="text" placeholder="e.g., Saturday 5:00 PM" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-leave" class="px-4 py-2 rounded-full text-xs font-semibold border border-vk">Cancel</button>
+        <button id="btn-submit-leave" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-amber-600 text-white">Save Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Share Teacher Note -->
+  <div id="modal-note" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-md w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-vk-plum-deep">Share Permanent Study Note</h3>
+        <button type="button" data-close-modal="modal-note" class="p-1 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Title</label>
+          <input id="note-title-input" type="text" placeholder="e.g., Chapter 4 Formula Sheet" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Type</label>
+          <select id="note-type-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl">
+            <option value="drive">Google Drive Link (Recommended for large PDFs / Audio)</option>
+            <option value="pdf">Upload PDF / File (≤ 5 MB)</option>
+            <option value="image">Upload Photo (Auto-compressed)</option>
+          </select>
+        </div>
+        <div id="note-link-wrap">
+          <label class="block text-xs font-semibold mb-1">Google Drive / Resource URL</label>
+          <input id="note-url-input" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div id="note-file-wrap" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Choose File</label>
+          <input id="note-file-input" type="file" class="w-full text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Short Note (Optional)</label>
+          <textarea id="note-desc-input" rows="2" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-note" class="px-4 py-2 rounded-full text-xs font-semibold border border-vk">Cancel</button>
+        <button id="btn-submit-note" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum">Post Note</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Upload Parent Homework Photo -->
+  <div id="modal-hw" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-md w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-vk-plum-deep">Upload Homework Photo (7-Day Auto-Delete)</h3>
+        <button type="button" data-close-modal="modal-hw" class="p-1 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Homework Label</label>
+          <input id="hw-title-input" type="text" placeholder="e.g., Exercise 4.2 Page 1" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Select Photo</label>
+          <input id="hw-file-input" type="file" accept="image/*" class="w-full text-xs" />
+        </div>
+        <div id="hw-comp-status" class="text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+          Photos auto-compress to ~180 KB and delete automatically after 7 days.
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-hw" class="px-4 py-2 rounded-full text-xs font-semibold border border-vk">Cancel</button>
+        <button id="btn-submit-hw" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum">Compress &amp; Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Report Tutor No-Show to VidyaKalvi (9360678227) -->
+  <div id="modal-noshow" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-vk max-w-md w-full p-5 space-y-3.5 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-rose-700">Report Tutor No-Show to VidyaKalvi</h3>
+        <button type="button" data-close-modal="modal-noshow" class="p-1 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <pre id="noshow-wa-preview" class="bg-rose-50/70 border border-rose-200 rounded-xl p-3 text-[11px] leading-relaxed font-sans whitespace-pre-wrap text-gray-800"></pre>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modal-noshow" class="px-3.5 py-2 rounded-full text-xs font-semibold border border-vk">Cancel</button>
+        <a id="btn-send-noshow-wa" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Send to +91 93606 78227
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // ---------- SUPABASE LIVE CONFIG ----------
+    const SUPABASE_URL = 'https://lxjptzlqxlgsscluaekd.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_s-2yzaUVEz2F76VIFmVCrA_1h3RahUo';
+    const VIDYAKALVI_WA = '919360678227';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Register PWA Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const app = {
+      user: null,
+      profile: null,
+      profilesById: {},
+      classes: [],
+      sessions: [],
+      attachments: [],
+      payments: [],
+      maxDiffSec: 60,
+      activeClassId: null,
+      filter: 'all',
+      search: '',
+      adminTab: 'sessions',
+      infoDrawerOpen: false,
+      pollInterval: null,
+      compressedBlob: null
+    };
+
+    function showToast(msg, tone = 'plum') {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-full text-xs font-semibold shadow-lg text-white ${tone === 'green' ? 'bg-emerald-700' : tone === 'amber' ? 'bg-amber-600' : 'bg-vk-plum-deep'}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function fmtDuration(sec) {
+      if (sec == null) return '—';
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return m === 0 ? `${s}s` : s === 0 ? `${m}m` : `${m}m ${s}s`;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function getBillableHours(sec, rule) {
+      const mins = (sec || 0) / 60;
+      if (rule === 'exact') return Math.round((mins / 60) * 100) / 100;
+      if (rule === 'friendly_half') return mins < 45 ? 0.5 : Math.max(0.5, Math.floor(mins / 30) * 0.5);
+      return mins < 45 ? 0.5 : Math.max(1, Math.floor((mins + 10) / 60));
+    }
+
+    function cleanPhone(p) {
+      const d = (p || '').replace(/\D/g, '');
+      return d.length === 10 ? '91' + d : d;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied!', 'green')).catch(() => {});
+      }
+    }
+
+    // ---------- AUTH ----------
+    async function initAuth() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        await onSignedIn(session.user);
+      } else {
+        document.getElementById('login-screen').classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    async function onSignedIn(user) {
+      app.user = user;
+      const { data: prof, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
+      if (error || !prof) {
+        document.getElementById('login-error').textContent = 'Profile not linked yet. Ask VidyaKalvi Admin to link your profile.';
+        document.getElementById('login-error').classList.remove('hidden');
+        await sb.auth.signOut();
+        return;
+      }
+      app.profile = prof;
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('header-user-name').textContent = `${prof.full_name} (${prof.role})`;
+      document.getElementById('header-user-avatar').textContent = prof.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('header-role-sub').textContent = prof.role === 'admin' ? 'Admin Control Center' : prof.role === 'teacher' ? 'Teacher Portal' : 'Parent / Student Portal';
+
+      await loadAllData();
+      if (app.pollInterval) clearInterval(app.pollInterval);
+      app.pollInterval = setInterval(loadAllData, 15000);
+    }
+
+    async function loadAllData() {
+      if (!app.profile) return;
+      const [profsRes, clsRes, sessRes, attRes, setRes] = await Promise.all([
+        sb.from('profiles').select('*'),
+        sb.from('classes').select('*').order('created_at', { ascending: false }),
+        sb.from('sessions').select('*').order('created_at', { ascending: true }).limit(200),
+        sb.from('attachments').select('*').order('created_at', { ascending: true }).limit(200),
+        sb.from('app_settings').select('*')
+      ]);
+
+      app.profilesById = {};
+      (profsRes.data || []).forEach(p => { app.profilesById[p.id] = p; });
+      app.classes = clsRes.data || [];
+      app.sessions = sessRes.data || [];
+      app.attachments = attRes.data || [];
+      const diffSetting = (setRes.data || []).find(s => s.key === 'max_diff_seconds');
+      app.maxDiffSec = diffSetting ? Number(diffSetting.value) : 60;
+
+      if (app.profile.role === 'admin') {
+        const payRes = await sb.from('fee_payments').select('*');
+        app.payments = payRes.data || [];
+        document.getElementById('chat-workspace').classList.add('hidden');
+        document.getElementById('admin-workspace').classList.remove('hidden');
+        renderAdmin();
+      } else {
+        document.getElementById('admin-workspace').classList.add('hidden');
+        document.getElementById('chat-workspace').classList.remove('hidden');
+        if (!app.activeClassId && app.classes.length) app.activeClassId = app.classes[0].id;
+        renderSidebar();
+        renderActiveClass();
+      }
+      lucide.createIcons();
+    }
+
+    // ---------- TEACHER / STUDENT UI ----------
+    function renderSidebar() {
+      const list = document.getElementById('contact-list');
+      const isStudent = app.profile.role === 'student';
+      document.getElementById('filter-chips').style.display = isStudent ? 'none' : 'flex';
+
+      const visible = app.classes.filter(c => {
+        const live = app.sessions.some(s => s.class_id === c.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+        if (!isStudent) {
+          if (app.filter === 'one_on_one' && c.class_type !== 'one_on_one') return false;
+          if (app.filter === 'batch' && c.class_type !== 'batch') return false;
+          if (app.filter === 'live' && !live) return false;
+        }
+        if (app.search.trim()) {
+          const q = app.search.toLowerCase();
+          return c.title.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q) || c.grade.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      document.getElementById('sidebar-footer-count').textContent = `${visible.length} ${isStudent ? 'enrolled course(s)' : 'assigned chat(s)'}`;
+      if (!visible.length) {
+        list.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">No classes assigned yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = visible.map(c => {
+        const live = app.sessions.find(s => s.class_id === c.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+        const teacher = app.profilesById[c.teacher_id];
+        const title = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (${c.subject})` : c.title;
+        const initials = title.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        return `
+          <button type="button" data-cid="${c.id}" class="chat-row w-full text-left px-3.5 py-3 flex items-center gap-3 ${c.id === app.activeClassId ? 'bg-vk-soft' : 'hover:bg-vk-bg'}">
+            <div class="relative shrink-0">
+              <div class="w-10 h-10 rounded-full ${c.class_type === 'batch' ? 'bg-vk-plum text-white' : 'bg-vk-soft text-vk-plum border border-vk'} font-bold text-xs flex items-center justify-center">${initials}</div>
+              ${live ? '<span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5 live-dot"></span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="font-semibold text-xs sm:text-sm text-vk-plum-deep truncate">${title}</div>
+              <div class="text-[11px] text-vk-plum truncate">${c.grade} • ${c.subject}</div>
+              <div class="text-[11px] ${live ? 'text-emerald-700 font-semibold' : 'text-gray-400'} truncate">${live ? 'Class Live Now' : `Target: ${c.monthly_target} classes/mo`}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.chat-row').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.activeClassId = btn.dataset.cid;
+          app.infoDrawerOpen = false;
+          document.getElementById('sidebar-panel').classList.add('hidden', 'md:flex');
+          document.getElementById('detail-panel').classList.remove('hidden');
+          document.getElementById('detail-panel').classList.add('flex');
+          renderSidebar();
+          renderActiveClass();
+          lucide.createIcons();
+        });
+      });
+    }
+
+    function renderActiveClass() {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      document.getElementById('empty-detail-state').classList.toggle('hidden', !!cls);
+      document.getElementById('active-detail-wrap').classList.toggle('hidden', !cls);
+      if (!cls) return;
+
+      const isStudent = app.profile.role === 'student';
+      const teacher = app.profilesById[cls.teacher_id];
+      const live = app.sessions.find(s => s.class_id === cls.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+
+      document.getElementById('active-name').textContent = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (Teacher)` : cls.title;
+      document.getElementById('active-avatar').textContent = cls.title.slice(0, 2).toUpperCase();
+      document.getElementById('active-type-badge').textContent = cls.class_type === 'batch' ? 'Small Batch' : '1-on-1';
+      document.getElementById('active-sub').textContent = `${cls.grade} • ${cls.subject}`;
+
+      // Direct WhatsApp Link
+      const waBtn = document.getElementById('btn-direct-wa');
+      const waLabel = document.getElementById('direct-wa-label');
+      if (isStudent) {
+        waBtn.href = teacher && teacher.phone ? `https://wa.me/${cleanPhone(teacher.phone)}` : '#';
+        waLabel.textContent = 'WhatsApp Tutor';
+      } else {
+        waBtn.href = cls.parent_phone ? `https://wa.me/${cleanPhone(cls.parent_phone)}` : '#';
+        waLabel.textContent = 'WhatsApp Parent';
+      }
+
+      const meetBtn = document.getElementById('btn-meet-link');
+      meetBtn.href = cls.meet_url || '#';
+      meetBtn.classList.toggle('hidden', !cls.meet_url);
+
+      document.getElementById('teacher-composer').classList.toggle('hidden', isStudent);
+      document.getElementById('student-composer').classList.toggle('hidden', !isStudent);
+      document.getElementById('btn-log-leave').classList.toggle('hidden', isStudent);
+      document.getElementById('btn-report-noshow').classList.toggle('hidden', !isStudent);
+
+      // Primary Session Button
+      const btn = document.getElementById('btn-primary-session');
+      if (isStudent) {
+        if (!live) {
+          btn.innerHTML = `<i data-lucide="clock" class="w-3.5 h-3.5"></i> Waiting`;
+          btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep';
+        } else if (live.status === 'waiting_student') {
+          btn.innerHTML = `<i data-lucide="log-in" class="w-3.5 h-3.5"></i> Join Class`;
+          btn.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700';
+        } else if (live.status === 'active') {
+          btn.innerHTML = `<span class="w-2 h-2 rounded-full bg-white live-dot"></span> In Class`;
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white';
+        } else {
+          btn.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Confirm End`;
+          btn.className = 'inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white hover:bg-amber-700';
+        }
+      } else {
+        if (!live) {
+          btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i> Start Class`;
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum';
+        } else if (live.status === 'confirming') {
+          btn.innerHTML = `<i data-lucide="hourglass" class="w-3.5 h-3.5"></i> Waiting Confirm`;
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white';
+        } else {
+          btn.innerHTML = `<i data-lucide="square" class="w-3.5 h-3.5"></i> End Class`;
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700';
+        }
+      }
+
+      // Live Banner
+      const banner = document.getElementById('live-banner');
+      if (live) {
+        banner.classList.remove('hidden');
+        const started = new Date(live.tutor_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const nudgeHref = cls.parent_phone
+          ? `https://wa.me/${cleanPhone(cls.parent_phone)}?text=${encodeURIComponent(`Hi! Today's ${cls.subject} class has started on VidyaKalvi. Please tap Join Class!`)}`
+          : '#';
+        banner.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 live-dot"></span>
+              <strong>Server-Synced Session</strong>
+              <span class="text-gray-500">Started ${started}</span>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum">${live.status.replace('_', ' ')}</span>
+            </div>
+            ${(!isStudent && live.status === 'waiting_student' && cls.parent_phone)
+              ? `<a href="${nudgeHref}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Ping Parent on WhatsApp</a>`
+              : ''
+            }
+          </div>
+        `;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Timeline
+      const clsSessions = app.sessions.filter(s => s.class_id === cls.id && !['waiting_student', 'active', 'confirming'].includes(s.status));
+      const clsAtts = app.attachments.filter(a => a.class_id === cls.id);
+      const timeline = [
+        ...clsSessions.map(s => ({ ...s, _type: 'session', _ts: new Date(s.created_at).getTime() })),
+        ...clsAtts.map(a => ({ ...a, _type: 'att', _ts: new Date(a.created_at).getTime() }))
+      ].sort((a, b) => a._ts - b._ts);
+
+      const feed = document.getElementById('timeline-feed');
+      if (!timeline.length) {
+        feed.innerHTML = `<div class="text-center py-10 text-xs text-gray-400">No classes or notes recorded yet. Tap <strong>Start Class</strong> to begin!</div>`;
+      } else {
+        feed.innerHTML = timeline.map(item => {
+          if (item._type === 'session') {
+            if (item.session_kind === 'no_class' || item.session_kind === 'tutor_noshow') {
+              return `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 max-w-lg mx-auto text-xs">
+                  <div class="font-bold text-amber-900">${item.session_kind === 'tutor_noshow' ? 'Tutor No-Show Reported to VidyaKalvi' : 'No Class — ' + item.topic}</div>
+                  <div class="text-[11px] text-amber-800">${fmtDate(item.created_at)}${item.makeup_date ? ' • Makeup: ' + item.makeup_date : ''}</div>
+                </div>
+              `;
+            }
+            const ok = item.status === 'verified';
+            return `
+              <div class="bg-white border ${ok ? 'border-emerald-200' : 'border-amber-300'} rounded-2xl p-3.5 max-w-xl mx-auto shadow-sm">
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="text-gray-500 font-semibold">${fmtDate(item.created_at)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-semibold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${item.status}</span>
+                </div>
+                <div class="text-xs sm:text-sm font-bold text-vk-plum-deep">${item.topic || 'Class Session'}</div>
+                <div class="mt-2 flex flex-wrap gap-2 text-[11px]">
+                  <span class="bg-vk-bg px-2.5 py-1 rounded-full border border-vk">Tutor: <strong>${fmtDuration(item.tutor_sec)}</strong></span>
+                  <span class="bg-vk-bg px-2.5 py-1 rounded-full border border-vk">Student: <strong>${fmtDuration(item.student_sec)}</strong></span>
+                </div>
+                ${item.flag_reason ? `<div class="mt-1.5 text-[11px] text-amber-700">${item.flag_reason}</div>` : ''}
+              </div>
+            `;
+          }
+          // Attachment
+          if (item.kind === 'note') {
+            return `
+              <div class="flex justify-end">
+                <div class="bg-vk-plum text-white rounded-2xl rounded-tr-sm p-3.5 max-w-md shadow-sm text-xs space-y-1">
+                  <div class="text-[10px] text-pink-200 uppercase font-semibold">Teacher Note • Permanent • ${fmtDate(item.created_at)}</div>
+                  <div class="font-bold">${item.title}</div>
+                  ${item.description ? `<div class="text-pink-100">${item.description}</div>` : ''}
+                  <div class="pt-1.5">
+                    ${item.external_url
+                      ? `<a href="${item.external_url}" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1 rounded-full bg-white text-vk-plum font-semibold text-[11px]">Open Link</a>`
+                      : `<button type="button" data-open-storage="teacher_notes" data-path="${item.storage_path}" class="px-3 py-1 rounded-full bg-white text-vk-plum font-semibold text-[11px]">Open File</button>`
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          // Homework photo
+          if (item.deleted_at) {
+            return `
+              <div class="flex justify-start">
+                <div class="bg-white/80 border border-dashed border-vk rounded-2xl px-3.5 py-2.5 max-w-md text-xs text-gray-500">
+                  <div class="font-semibold">${item.title}</div>
+                  <div class="text-[11px]">Submitted ${fmtDate(item.created_at)} ${item.reviewed ? '• ✓ Reviewed' : ''} • Photo auto-deleted after 7 days.</div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex justify-start">
+              <div class="bg-white border border-vk rounded-2xl rounded-tl-sm p-3.5 max-w-md shadow-sm text-xs space-y-1.5">
+                <div class="text-[10px] text-vk-plum uppercase font-semibold">Parent Homework Photo • ${fmtDate(item.created_at)}</div>
+                <div class="font-bold text-vk-plum-deep">${item.title}</div>
+                ${item.reviewed ? `<div class="text-[11px] text-emerald-700 font-semibold">✓ Reviewed by Teacher</div>` : ''}
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" data-open-storage="homework_photos" data-path="${item.storage_path}" class="px-3 py-1 rounded-full bg-vk-soft text-vk-plum font-semibold text-[11px]">View Photo</button>
+                  ${(!isStudent && !item.reviewed) ? `<button type="button" data-review-id="${item.id}" class="px-3 py-1 rounded-full bg-emerald-600 text-white font-semibold text-[11px]">✓ Mark Reviewed</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        feed.querySelectorAll('[data-open-storage]').forEach(b => {
+          b.addEventListener('click', async () => {
+            const { data } = await sb.storage.from(b.dataset.openStorage).createSignedUrl(b.dataset.path, 300);
+            if (data && data.signedUrl) window.open(data.signedUrl, '_blank', 'noopener');
+            else showToast('File could not be loaded', 'amber');
+          });
+        });
+        feed.querySelectorAll('[data-review-id]').forEach(b => {
+          b.addEventListener('click', async () => {
+            await sb.from('attachments').update({ reviewed: true }).eq('id', b.dataset.reviewId);
+            showToast('Marked reviewed!', 'green');
+            loadAllData();
+          });
+        });
+      }
+
+      renderInfoDrawer(cls);
+    }
+
+    function renderInfoDrawer(cls) {
+      const drawer = document.getElementById('info-drawer');
+      drawer.classList.toggle('hidden', !app.infoDrawerOpen);
+      if (!app.infoDrawerOpen || !cls) return;
+      const isStudent = app.profile.role === 'student';
+      const done = app.sessions.filter(s => s.class_id === cls.id && s.session_kind === 'class' && ['verified', 'flagged', 'auto_closed'].includes(s.status));
+      document.getElementById('info-drawer-body').innerHTML = `
+        <div class="text-center pb-3 border-b border-vk">
+          <div class="font-bold text-sm">${cls.title}</div>
+          <div class="text-xs text-gray-500">${cls.grade} • ${cls.subject}</div>
+          <div class="mt-2 text-xs font-semibold text-vk-plum">${done.length} / ${cls.monthly_target} Classes This Month</div>
+        </div>
+        <div class="bg-vk-bg border border-vk rounded-xl p-3 space-y-2">
+          <div class="text-xs font-bold">Monthly Progress Note</div>
+          ${isStudent
+            ? `<p class="text-xs text-gray-700">${cls.progress_note || 'No progress note yet.'}</p>`
+            : `<textarea id="drawer-prog" rows="3" class="w-full p-2 text-xs bg-white border border-vk rounded-lg">${cls.progress_note || ''}</textarea>
+               <button id="btn-save-prog" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-plum text-white">Save Note</button>`
+          }
+        </div>
+      `;
+      const saveBtn = document.getElementById('btn-save-prog');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', async () => {
+          await sb.from('classes').update({ progress_note: document.getElementById('drawer-prog').value.trim() }).eq('id', cls.id);
+          showToast('Progress note saved!', 'green');
+          loadAllData();
+        });
+      }
+    }
+
+    // ---------- ADMIN UI ----------
+    function renderAdmin() {
+      const verified = app.sessions.filter(s => s.status === 'verified');
+      const flagged = app.sessions.filter(s => ['flagged', 'auto_closed', 'tutor_noshow'].includes(s.status));
+      const totalHrs = (verified.reduce((a, s) => a + (s.tutor_sec || 0), 0) / 3600).toFixed(1);
+
+      document.getElementById('admin-kpis').innerHTML = `
+        <div class="bg-white border border-vk rounded-2xl p-4"><div class="text-[11px] text-gray-500 font-semibold">Verified Hours</div><div class="text-xl font-bold text-vk-plum mt-1">${totalHrs} hrs</div></div>
+        <div class="bg-white border border-vk rounded-2xl p-4"><div class="text-[11px] text-gray-500 font-semibold">Needs Review / Alerts</div><div class="text-xl font-bold ${flagged.length ? 'text-amber-600' : 'text-emerald-700'} mt-1">${flagged.length}</div></div>
+        <div class="bg-white border border-vk rounded-2xl p-4"><div class="text-[11px] text-gray-500 font-semibold">Active Courses</div><div class="text-xl font-bold text-vk-plum-deep mt-1">${app.classes.length}</div></div>
+        <div class="bg-white border border-vk rounded-2xl p-4"><div class="text-[11px] text-gray-500 font-semibold">Registered Users</div><div class="text-xl font-bold text-emerald-700 mt-1">${Object.keys(app.profilesById).length}</div></div>
+      `;
+
+      document.getElementById('tolerance-select').value = String(app.maxDiffSec);
+      document.querySelectorAll('.admin-tab').forEach(b => {
+        b.className = b.dataset.adminTab === app.adminTab
+          ? 'admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white whitespace-nowrap'
+          : 'admin-tab px-4 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep whitespace-nowrap';
+      });
+      document.getElementById('admin-tab-sessions').classList.toggle('hidden', app.adminTab !== 'sessions');
+      document.getElementById('admin-tab-fees').classList.toggle('hidden', app.adminTab !== 'fees');
+      document.getElementById('admin-tab-users').classList.toggle('hidden', app.adminTab !== 'users');
+
+      const teacherList = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
+      document.getElementById('admin-courses-list').innerHTML = app.classes.length
+        ? app.classes.map(c => `
+          <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold text-vk-plum-deep">${c.title} <span class="text-vk-plum font-normal">• ${c.subject}</span></div>
+              <div class="text-[11px] text-gray-500">${c.grade} • ₹${c.hourly_rate}/hr • Parent: ${c.parent_phone || 'Not set'}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
+                <span class="text-[11px]">Classes/mo:</span>
+                <input type="number" min="1" max="31" value="${c.monthly_target}" data-edit-target="${c.id}" class="w-11 text-center font-bold text-vk-plum bg-white border border-vk rounded-full text-xs" />
+              </div>
+              <select data-edit-teacher="${c.id}" class="px-3 py-1 rounded-full border border-vk bg-vk-bg text-xs font-semibold">
+                ${teacherList.map(t => `<option value="${t.id}" ${c.teacher_id === t.id ? 'selected' : ''}>${t.full_name}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `).join('')
+        : `<div class="p-6 text-center text-xs text-gray-400">No courses created yet. Click <strong>Add Course / Class</strong> above!</div>`;
+
+      document.querySelectorAll('[data-edit-target]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const val = Math.max(1, Math.min(31, Number(inp.value) || 12));
+          await sb.from('classes').update({ monthly_target: val }).eq('id', inp.dataset.editTarget);
+          showToast(`Updated to ${val} classes/month`, 'green');
+          loadAllData();
+        });
+      });
+      document.querySelectorAll('[data-edit-teacher]').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          await sb.from('classes').update({ teacher_id: sel.value }).eq('id', sel.dataset.editTeacher);
+          showToast('Tutor reassigned!', 'green');
+          loadAllData();
+        });
+      });
+
+      document.getElementById('admin-flag-count').textContent = `${flagged.length} Needs Review`;
+      document.getElementById('admin-sessions-tbody').innerHTML = app.sessions.slice().reverse().map(s => {
+        const cls = app.classes.find(c => c.id === s.class_id);
+        const t = app.profilesById[s.teacher_id];
+        const needsAction = ['flagged', 'auto_closed', 'tutor_noshow'].includes(s.status);
+        return `
+          <tr>
+            <td class="px-4 py-2.5"><div class="font-semibold">${cls ? cls.title : 'Course'}</div><div class="text-[11px] text-gray-500">${fmtDate(s.created_at)} • ${s.topic || s.session_kind}</div></td>
+            <td class="px-4 py-2.5">${t ? t.full_name : '—'}</td>
+            <td class="px-4 py-2.5 font-mono text-[11px]">${fmtDuration(s.tutor_sec)} / ${fmtDuration(s.student_sec)}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${needsAction ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${s.status}</span></td>
+            <td class="px-4 py-2.5 text-right">${needsAction ? `<button type="button" data-approve-sess="${s.id}" class="px-3 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold">Approve</button>` : '—'}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="p-5 text-center text-gray-400">No sessions recorded yet.</td></tr>`;
+
+      document.querySelectorAll('[data-approve-sess]').forEach(b => {
+        b.addEventListener('click', async () => {
+          await sb.from('sessions').update({ status: 'verified', flag_reason: 'Approved by Admin' }).eq('id', b.dataset.approveSess);
+          showToast('Session approved!', 'green');
+          loadAllData();
+        });
+      });
+
+      document.getElementById('admin-profiles-list').innerHTML = Object.values(app.profilesById).map(p => `
+        <div class="px-4 py-3 flex items-center justify-between text-xs">
+          <div><div class="font-bold">${p.full_name}</div><div class="text-gray-500">${p.email} • ${p.phone || 'No phone'}</div></div>
+          <span class="px-2.5 py-0.5 rounded-full bg-vk-soft text-vk-plum font-semibold uppercase text-[10px]">${p.role}</span>
+        </div>
+      `).join('');
+
+      renderFeeCalculator();
+    }
+
+    function renderFeeCalculator() {
+      const sel = document.getElementById('fee-course-select');
+      if (!app.classes.length) {
+        document.getElementById('wa-preview-box').textContent = 'Add a course first to calculate fees.';
+        return;
+      }
+      const prevVal = sel.value;
+      sel.innerHTML = app.classes.map(c => `<option value="${c.id}">${c.title} — ${c.subject}</option>`).join('');
+      if (prevVal && app.classes.some(c => c.id === prevVal)) sel.value = prevVal;
+
+      const cls = app.classes.find(c => c.id === sel.value) || app.classes[0];
+      const rate = Number(document.getElementById('fee-rate-input').value) || cls.hourly_rate;
+      const plan = document.getElementById('fee-plan-select').value;
+      const rule = document.getElementById('fee-rounding-select').value;
+      const adj = Number(document.getElementById('fee-adjust-input').value) || 0;
+      const incProg = document.getElementById('fee-include-progress').checked;
+
+      const sess = app.sessions.filter(s => s.class_id === cls.id && s.status === 'verified');
+      let hrs = 0;
+      document.getElementById('fee-dates-list').innerHTML = sess.map(s => {
+        const b = getBillableHours(s.tutor_sec, rule);
+        hrs += b;
+        return `<div class="px-3 py-2 flex justify-between text-xs"><span>${fmtDate(s.created_at)} — ${s.topic || 'Class'}</span><span class="font-mono">${fmtDuration(s.tutor_sec)} → <strong>${b} hr</strong></span></div>`;
+      }).join('') || '<div class="p-3 text-xs text-gray-400">No verified sessions yet.</div>';
+
+      const sub = hrs * rate;
+      const disc = plan === 'quarterly' ? Math.round(sub * 0.1) : 0;
+      const total = Math.max(0, Math.round(sub - disc + adj));
+      document.getElementById('fee-total-pill').textContent = `₹${total.toLocaleString('en-IN')}`;
+
+      const monthKey = new Date().toISOString().slice(0, 7);
+      const pay = app.payments.find(p => p.class_id === cls.id && p.billing_month === monthKey);
+      const isPaid = pay && pay.status === 'paid';
+
+      const dateLines = sess.map(s => `• ${fmtDate(s.created_at)} — ${getBillableHours(s.tutor_sec, rule)} hr`).join('\n');
+      const waMsg = [
+        `Hi! Here is ${cls.title}'s VidyaKalvi Academy class summary:`,
+        ``,
+        `${cls.subject} (${cls.grade})`,
+        dateLines || '• No sessions yet',
+        ``,
+        `Total: ${sess.length} classes • ${Number(hrs.toFixed(2))} billable hrs`,
+        `Plan: ${plan === 'quarterly' ? 'Quarterly (10% off)' : 'Monthly'} (₹${rate}/hr)`,
+        `Total Fee: ₹${total.toLocaleString('en-IN')}`,
+        `Status: ${isPaid ? 'PAID' : 'Pending'}`,
+        incProg && cls.progress_note ? `\nMonthly Progress Note:\n"${cls.progress_note}"` : null,
+        ``,
+        `Thank you for learning with VidyaKalvi Academy!`
+      ].filter(x => x !== null).join('\n');
+
+      document.getElementById('wa-preview-box').textContent = waMsg;
+      document.getElementById('btn-send-wa').href = cls.parent_phone
+        ? `https://wa.me/${cleanPhone(cls.parent_phone)}?text=${encodeURIComponent(waMsg)}`
+        : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+
+      document.getElementById('fee-payment-bar').innerHTML = `
+        <span class="text-xs font-semibold">Status (${monthKey}): <strong class="${isPaid ? 'text-emerald-700' : 'text-rose-700'}">${isPaid ? 'Paid' : 'Pending'}</strong></span>
+        <button id="btn-toggle-pay" type="button" class="px-3 py-1.5 rounded-full text-[11px] font-semibold ${isPaid ? 'bg-white border border-vk' : 'bg-emerald-600 text-white'}">${isPaid ? 'Mark Pending' : '✓ Mark Paid (UPI)'}</button>
+      `;
+      document.getElementById('btn-toggle-pay').addEventListener('click', async () => {
+        await sb.from('fee_payments').upsert({
+          class_id: cls.id, billing_month: monthKey, plan, billable_hours: hrs, amount_inr: total,
+          status: isPaid ? 'pending' : 'paid', payment_mode: 'UPI', paid_at: isPaid ? null : new Date().toISOString()
+        }, { onConflict: 'class_id,billing_month' });
+        showToast(isPaid ? 'Marked Pending' : 'Marked Paid!', 'green');
+        loadAllData();
+      });
+    }
+
+    // ---------- EVENT BINDINGS ----------
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      document.getElementById('login-error').classList.add('hidden');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-pass').value;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('login-error').textContent = error.message;
+        document.getElementById('login-error').classList.remove('hidden');
+      } else {
+        onSignedIn(data.user);
+      }
+    });
+
+    document.getElementById('btn-magic-link').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value.trim();
+      if (!email) { showToast('Enter your email first', 'amber'); return; }
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      if (error) showToast(error.message, 'amber');
+      else showToast('Magic Link sent! Check your email.', 'green');
+    });
+
+    document.getElementById('btn-sign-out').addEventListener('click', async () => {
+      await sb.auth.signOut();
+      if (app.pollInterval) clearInterval(app.pollInterval);
+      app.user = null; app.profile = null;
+      document.getElementById('login-screen').classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', () => { loadAllData(); showToast('Synced!'); });
+    document.getElementById('search-input').addEventListener('input', (e) => { app.search = e.target.value; renderSidebar(); });
+    document.querySelectorAll('.filter-chip').forEach(c => c.addEventListener('click', () => { app.filter = c.dataset.filter; renderSidebar(); }));
+    document.querySelectorAll('.admin-tab').forEach(b => b.addEventListener('click', () => { app.adminTab = b.dataset.adminTab; renderAdmin(); lucide.createIcons(); }));
+    document.querySelectorAll('[data-close-modal]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.closeModal).classList.add('hidden')));
+
+    document.getElementById('btn-mobile-back').addEventListener('click', () => {
+      document.getElementById('detail-panel').classList.add('hidden');
+      document.getElementById('sidebar-panel').classList.remove('hidden');
+    });
+    document.getElementById('btn-open-profile').addEventListener('click', () => { app.infoDrawerOpen = !app.infoDrawerOpen; renderActiveClass(); });
+    document.getElementById('btn-toggle-info').addEventListener('click', () => { app.infoDrawerOpen = !app.infoDrawerOpen; renderActiveClass(); });
+    document.getElementById('btn-close-info').addEventListener('click', () => { app.infoDrawerOpen = false; renderActiveClass(); });
+
+    // Start / Join / End / Confirm Session (Real Server Timestamps)
+    document.getElementById('btn-primary-session').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      if (!cls) return;
+      const live = app.sessions.find(s => s.class_id === cls.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+      if (app.profile.role === 'student') {
+        if (!live) return;
+        if (live.status === 'waiting_student') {
+          await sb.from('sessions').update({ student_start: new Date().toISOString(), status: 'active' }).eq('id', live.id);
+          showToast('Joined class! Timer synced.', 'green');
+          loadAllData();
+        } else if (live.status === 'confirming') {
+          await sb.from('sessions').update({ student_end: new Date().toISOString() }).eq('id', live.id);
+          showToast('Class confirmed & logged!', 'green');
+          loadAllData();
+        }
+      } else {
+        if (!live) {
+          await sb.from('sessions').insert({ class_id: cls.id, teacher_id: app.user.id, session_kind: 'class', status: 'waiting_student' });
+          showToast('Class started! Waiting for student to tap Join.', 'green');
+          loadAllData();
+        } else if (live.status !== 'confirming') {
+          document.getElementById('end-topic-input').value = '';
+          document.getElementById('end-reason-input').value = '';
+          document.getElementById('modal-end-class').classList.remove('hidden');
+        }
+      }
+    });
+
+    document.getElementById('btn-confirm-end-class').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      const live = app.sessions.find(s => s.class_id === cls.id && ['waiting_student', 'active'].includes(s.status));
+      if (!live) return;
+      await sb.from('sessions').update({
+        tutor_end: new Date().toISOString(),
+        topic: document.getElementById('end-topic-input').value.trim(),
+        flag_reason: document.getElementById('end-reason-input').value.trim(),
+        status: 'confirming'
+      }).eq('id', live.id);
+      document.getElementById('modal-end-class').classList.add('hidden');
+      showToast('End prompt sent to student!', 'green');
+      loadAllData();
+    });
+
+    // Holiday Log
+    document.getElementById('btn-log-leave').addEventListener('click', () => document.getElementById('modal-leave').classList.remove('hidden'));
+    document.getElementById('btn-log-leave-mobile').addEventListener('click', () => document.getElementById('modal-leave').classList.remove('hidden'));
+    document.getElementById('btn-submit-leave').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      await sb.from('sessions').insert({
+        class_id: cls.id, teacher_id: app.user.id, session_kind: 'no_class', status: 'no_class',
+        topic: document.getElementById('leave-reason-select').value,
+        makeup_date: document.getElementById('leave-makeup-input').value.trim()
+      });
+      document.getElementById('modal-leave').classList.add('hidden');
+      showToast('Holiday / No-class logged');
+      loadAllData();
+    });
+
+    // Tutor No-Show Report to VidyaKalvi (9360678227)
+    function openNoShow() {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      const t = app.profilesById[cls.teacher_id];
+      const msg = `Hi VidyaKalvi Academy,\n\nTutor did not join today's class and did not inform us.\n\nChild Name: ${cls.title}\nClass & Subject: ${cls.grade} — ${cls.subject}\nAssigned Tutor: ${t ? t.full_name : 'Assigned Tutor'}\nDate: ${new Date().toLocaleString('en-IN')}\n\nPlease check and update us.`;
+      document.getElementById('noshow-wa-preview').textContent = msg;
+      document.getElementById('btn-send-noshow-wa').href = `https://wa.me/${VIDYAKALVI_WA}?text=${encodeURIComponent(msg)}`;
+      document.getElementById('modal-noshow').classList.remove('hidden');
+    }
+    document.getElementById('btn-report-noshow').addEventListener('click', openNoShow);
+    document.getElementById('btn-report-noshow-bar').addEventListener('click', openNoShow);
+    document.getElementById('btn-send-noshow-wa').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      await sb.from('sessions').insert({
+        class_id: cls.id, teacher_id: cls.teacher_id, student_id: app.user.id,
+        session_kind: 'tutor_noshow', status: 'tutor_noshow', topic: 'Tutor No-Show Reported by Parent'
+      });
+      document.getElementById('modal-noshow').classList.add('hidden');
+      loadAllData();
+    });
+
+    // Notes & Compressed Homework Upload
+    document.getElementById('btn-open-note-modal').addEventListener('click', () => document.getElementById('modal-note').classList.remove('hidden'));
+    document.getElementById('note-type-select').addEventListener('change', (e) => {
+      const isDrive = e.target.value === 'drive';
+      document.getElementById('note-link-wrap').classList.toggle('hidden', !isDrive);
+      document.getElementById('note-file-wrap').classList.toggle('hidden', isDrive);
+    });
+    document.getElementById('btn-submit-note').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      const title = document.getElementById('note-title-input').value.trim();
+      const type = document.getElementById('note-type-select').value;
+      const desc = document.getElementById('note-desc-input').value.trim();
+      if (!title) { showToast('Enter a title', 'amber'); return; }
+      let storagePath = null, externalUrl = null;
+      if (type === 'drive') {
+        externalUrl = document.getElementById('note-url-input').value.trim();
+      } else {
+        const f = document.getElementById('note-file-input').files[0];
+        if (!f) { showToast('Select a file', 'amber'); return; }
+        storagePath = `${cls.id}/${Date.now()}_${f.name}`;
+        const { error } = await sb.storage.from('teacher_notes').upload(storagePath, f);
+        if (error) { showToast(error.message, 'amber'); return; }
+      }
+      await sb.from('attachments').insert({
+        class_id: cls.id, uploaded_by: app.user.id, kind: 'note', attachment_type: type,
+        title, description: desc, storage_path: storagePath, external_url: externalUrl
+      });
+      document.getElementById('modal-note').classList.add('hidden');
+      showToast('Note posted permanently!', 'green');
+      loadAllData();
+    });
+
+    document.getElementById('btn-open-hw-modal').addEventListener('click', () => {
+      app.compressedBlob = null;
+      document.getElementById('hw-file-input').value = '';
+      document.getElementById('modal-hw').classList.remove('hidden');
+    });
+    document.getElementById('hw-file-input').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1000 / img.width);
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob((blob) => {
+            app.compressedBlob = blob;
+            document.getElementById('hw-comp-status').textContent = `Compressed to ${Math.round(blob.size / 1024)} KB — ready to upload (auto-deletes in 7 days).`;
+          }, 'image/jpeg', 0.68);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    });
+    document.getElementById('btn-submit-hw').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      const title = document.getElementById('hw-title-input').value.trim() || 'Homework Photo';
+      if (!app.compressedBlob) { showToast('Please choose a photo first', 'amber'); return; }
+      const path = `${cls.id}/${Date.now()}.jpg`;
+      const { error } = await sb.storage.from('homework_photos').upload(path, app.compressedBlob, { contentType: 'image/jpeg' });
+      if (error) { showToast(error.message, 'amber'); return; }
+      await sb.from('attachments').insert({
+        class_id: cls.id, uploaded_by: app.user.id, kind: 'homework', attachment_type: 'image',
+        title, storage_path: path, file_size_kb: Math.round(app.compressedBlob.size / 1024)
+      });
+      document.getElementById('modal-hw').classList.add('hidden');
+      showToast('Homework uploaded! Auto-deletes in 7 days.', 'green');
+      loadAllData();
+    });
+
+    // Admin Actions
+    document.getElementById('btn-open-enroll').addEventListener('click', () => {
+      const teachers = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
+      const students = Object.values(app.profilesById).filter(p => p.role === 'student');
+      document.getElementById('enroll-teacher').innerHTML = teachers.map(t => `<option value="${t.id}">${t.full_name}</option>`).join('');
+      document.getElementById('enroll-student').innerHTML = `<option value="">(Link later)</option>` + students.map(s => `<option value="${s.id}">${s.full_name} (${s.email})</option>`).join('');
+      document.getElementById('modal-enroll').classList.remove('hidden');
+    });
+    document.getElementById('btn-submit-enroll').addEventListener('click', async () => {
+      const title = document.getElementById('enroll-title').value.trim();
+      const subject = document.getElementById('enroll-subject').value.trim();
+      const grade = document.getElementById('enroll-grade').value.trim() || 'Student';
+      const teacher_id = document.getElementById('enroll-teacher').value;
+      const student_id = document.getElementById('enroll-student').value;
+      if (!title || !subject) { showToast('Enter name and subject', 'amber'); return; }
+      const { data: created, error } = await sb.from('classes').insert({
+        title, subject, grade, teacher_id,
+        class_type: document.getElementById('enroll-type').value,
+        monthly_target: Number(document.getElementById('enroll-target').value) || 12,
+        hourly_rate: Number(document.getElementById('enroll-rate').value) || 500,
+        parent_phone: document.getElementById('enroll-phone').value.trim(),
+        meet_url: document.getElementById('enroll-meet').value.trim()
+      }).select().single();
+      if (error) { showToast(error.message, 'amber'); return; }
+      if (student_id && created) {
+        await sb.from('class_members').insert({ class_id: created.id, student_id });
+      }
+      document.getElementById('modal-enroll').classList.add('hidden');
+      showToast('Course created & enrolled!', 'green');
+      loadAllData();
+    });
+
+    document.getElementById('tolerance-select').addEventListener('change', async (e) => {
+      await sb.from('app_settings').upsert({ key: 'max_diff_seconds', value: e.target.value });
+      showToast('Match rule updated!', 'green');
+      loadAllData();
+    });
+    ['fee-course-select', 'fee-rate-input', 'fee-plan-select', 'fee-rounding-select', 'fee-adjust-input', 'fee-include-progress'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderFeeCalculator);
+      document.getElementById(id).addEventListener('input', renderFeeCalculator);
+    });
+    document.getElementById('btn-copy-wa').addEventListener('click', () => copyText(document.getElementById('wa-preview-box').textContent));
+    document.getElementById('btn-run-cleanup').addEventListener('click', async () => {
+      await sb.rpc('cleanup_expired_homework_records');
+      await sb.rpc('auto_close_stale_sessions');
+      showToast('7-day cleanup & 5-min auto-close executed!', 'green');
+      loadAllData();
+    });
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const rows = [['Date', 'Course', 'Teacher', 'Tutor_Mins', 'Student_Mins', 'Status', 'Topic']];
+      app.sessions.forEach(s => {
+        const c = app.classes.find(x => x.id === s.class_id);
+        const t = app.profilesById[s.teacher_id];
+        rows.push([fmtDate(s.created_at), c ? c.title : '', t ? t.full_name : '', ((s.tutor_sec || 0) / 60).toFixed(1), ((s.student_sec || 0) / 60).toFixed(1), s.status, (s.topic || '').replace(/,/g, ';')]);
+      });
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vidyakalvi_payouts.csv'; a.click();
+    });
+    document.getElementById('btn-export-backup').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), classes: app.classes, sessions: app.sessions, attachments: app.attachments, payments: app.payments }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vidyakalvi_backup.json'; a.click();
+    });
+
+    initAuth();
+  </script>
+</body>
+</html>

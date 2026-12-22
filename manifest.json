@@ -1,0 +1,17 @@
+{
+  "name": "VidyaKalvi Academy — Class Tracker",
+  "short_name": "VidyaKalvi",
+  "description": "Attendance, server-synced class timer, shared notes, and billing portal for VidyaKalvi Academy.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FDF7F8",
+  "theme_color": "#7A1F4D",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
