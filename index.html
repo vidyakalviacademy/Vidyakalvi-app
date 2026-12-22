@@ -129,9 +129,12 @@
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-vk-soft border border-vk text-xs font-semibold text-vk-plum-deep">
-        <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-vk-plum text-white text-[10px] flex items-center justify-center font-bold">VK</span>
-        <span id="header-user-name">Loading...</span>
+      <div class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-vk-soft border border-vk text-xs font-semibold text-vk-plum-deep">
+        <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-vk-plum text-white text-[10px] flex items-center justify-center font-bold shrink-0">VK</span>
+        <span id="header-user-name" class="hidden sm:inline">Loading...</span>
+        <button id="btn-add-admin" type="button" class="hidden w-5 h-5 rounded-full bg-vk-plum text-white hover:bg-vk-plum-deep inline-flex items-center justify-center shrink-0 transition" title="Add / Manage Admins">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        </button>
       </div>
       <button id="btn-open-quizzes" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100" title="Weekly Unit Quizzes">
         <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-vk-plum"></i> <span class="hidden sm:inline">Quizzes</span>
@@ -785,12 +788,47 @@
   </div>
 
     <!-- MODAL: Weekly Unit Quizzes (20 Qns / Unit • Auto-expires in 7 days) -->
+  <!-- Modal: Add / Manage Admins -->
+  <div id="modal-manage-admins" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-vk bg-vk-soft/60 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm text-vk-plum-deep flex items-center gap-1.5"><i data-lucide="shield-check" class="w-4 h-4 text-vk-plum"></i> Manage Admins</h3>
+          <p class="text-[11px] text-gray-500">Add or remove VidyaKalvi Academy admins</p>
+        </div>
+        <button type="button" data-close-modal="modal-manage-admins" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <div class="bg-vk-bg border border-vk rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-vk-plum-deep">Add New Admin</div>
+          <p class="text-[11px] text-gray-500">Pick a registered user or enter their registered email to grant Admin access.</p>
+          <select id="admin-promote-select" class="w-full px-3 py-2 text-xs bg-white border border-vk rounded-xl">
+            <option value="">Select a registered user...</option>
+          </select>
+          <div class="flex gap-2">
+            <input id="admin-promote-email" type="email" placeholder="Or type registered email..." class="flex-1 px-3 py-2 text-xs bg-white border border-vk rounded-xl" />
+            <button id="btn-confirm-add-admin" type="button" class="px-3.5 py-2 rounded-xl bg-vk-plum text-white text-xs font-semibold hover:bg-vk-plum-deep whitespace-nowrap">+ Make Admin</button>
+          </div>
+          <div class="pt-1 border-t border-vk/70 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-gray-500">Not signed up yet? Share app link first:</span>
+            <button id="btn-copy-admin-signup-link" type="button" class="px-2.5 py-1 rounded-full bg-white border border-vk text-[11px] font-semibold text-vk-plum-deep hover:bg-vk-soft shrink-0">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-vk-plum-deep">Current Admins</div>
+          <div id="admin-current-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-quizzes" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-2xl border border-vk max-w-2xl w-full p-4 sm:p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto scrollbar-thin">
       <div class="flex items-center justify-between gap-2 border-b border-vk pb-2.5">
         <div>
           <h3 class="font-bold text-sm sm:text-base text-vk-plum-deep">Weekly Unit Quizzes</h3>
-          <p class="text-[11px] text-gray-500">20 MCQs per unit • Auto-graded • Old quizzes auto-delete after 7 days</p>
+          <p class="text-[11px] text-gray-500">Auto-graded MCQs per unit • Old quizzes auto-delete after 7 days</p>
         </div>
         <button type="button" data-close-modal="modal-quizzes" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
@@ -827,6 +865,7 @@
           </a>
         </div>
         <textarea id="qz-raw-input" rows="4" placeholder='Paste the 20 MCQs here (JSON array from the prompt OR numbered format like "1. Question? A) ... B) ... C) ... D) ... Answer: A")' class="w-full p-2.5 bg-white border border-vk rounded-xl text-[11px] font-mono"></textarea>
+        <div id="qz-parse-status" class="text-[11px] font-semibold text-gray-500">0 questions detected</div>
         <button id="btn-publish-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shadow-sm">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i> Publish Unit Quiz (Live 7 Days)
         </button>
@@ -967,6 +1006,7 @@
       document.getElementById('header-user-name').textContent = `${prof.full_name} (${prof.role})`;
       document.getElementById('header-user-avatar').textContent = prof.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
       document.getElementById('header-role-sub').textContent = prof.role === 'admin' ? 'Admin Control Center' : prof.role === 'teacher' ? 'Teacher Portal' : 'Parent / Student Portal';
+      document.getElementById('btn-add-admin').classList.toggle('hidden', prof.role !== 'admin');
 
       await loadAllData();
       if (app.pollInterval) clearInterval(app.pollInterval);
@@ -2241,29 +2281,58 @@
     app.quizAttempts = [];
 
     function parseQuizQuestions(raw) {
-      const cleaned = String(raw || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
-      if (cleaned.startsWith('[')) {
-        const arr = JSON.parse(cleaned);
-        if (Array.isArray(arr) && arr.length) return arr.map(q => ({
-          q: String(q.q || q.question || '').trim(),
-          options: (q.options || []).map(String),
-          answer: typeof q.answer === 'number' ? q.answer : Math.max(0, ['a','b','c','d'].indexOf(String(q.answer).toLowerCase().trim()))
-        })).filter(x => x.q && x.options.length >= 2);
+      const text = String(raw || '').replace(/\r\n/g, '\n').trim();
+      // 1) Try extracting a JSON array even if Gemini wrapped it in prose or ```json fences
+      const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidate = fenceMatch ? fenceMatch[1].trim() : text;
+      const firstBracket = candidate.indexOf('[');
+      const lastBracket = candidate.lastIndexOf(']');
+      if (firstBracket !== -1 && lastBracket > firstBracket) {
+        try {
+          const arr = JSON.parse(candidate.slice(firstBracket, lastBracket + 1));
+          if (Array.isArray(arr) && arr.length) {
+            const parsed = arr.map(q => {
+              const opts = Array.isArray(q.options) ? q.options.map(String) : [];
+              let ans = 0;
+              if (typeof q.answer === 'number') ans = q.answer;
+              else {
+                const s = String(q.answer ?? q.correct ?? '').trim();
+                const letterIdx = ['a','b','c','d'].indexOf(s.toLowerCase().replace(/[\)\.:]/g, '').charAt(0));
+                if (letterIdx >= 0 && /^[A-Da-d]/.test(s)) ans = letterIdx;
+                else {
+                  const found = opts.findIndex(o => o.trim().toLowerCase() === s.toLowerCase());
+                  ans = found >= 0 ? found : 0;
+                }
+              }
+              return { q: String(q.q || q.question || '').trim(), options: opts, answer: Math.max(0, Math.min(opts.length - 1, ans)) };
+            }).filter(x => x.q && x.options.length >= 2);
+            if (parsed.length) return parsed;
+          }
+        } catch (_) {}
       }
-      const blocks = cleaned.split(/\n(?=\s*\d+[\.\)]\s)/).map(b => b.trim()).filter(Boolean);
+
+      // 2) Fallback: numbered / markdown text format (supports **1.**, Q1., Question 1:, A)/A., **Answer: B**)
+      const cleaned = candidate.replace(/^```[a-z]*\n?/i, '').replace(/```$/i, '').replace(/\*\*/g, '');
+      const blocks = cleaned.split(/\n(?=\s*(?:###?\s*)?(?:Q(?:uestion)?\s*)?\d+[\.\):]\s)/i).map(b => b.trim()).filter(Boolean);
       const out = [];
       for (const b of blocks) {
         const lines = b.split('\n').map(l => l.trim()).filter(Boolean);
-        const qText = lines[0].replace(/^\d+[\.\)]\s*/, '');
+        if (!lines.length) continue;
+        const qText = lines[0].replace(/^(?:###?\s*)?(?:Q(?:uestion)?\s*)?\d+[\.\):]\s*/i, '').trim();
         const opts = [];
         let ans = 0;
         for (const l of lines.slice(1)) {
-          const om = l.match(/^[A-Da-d][\)\.:]\s*(.+)$/);
-          if (om) { opts.push(om[1].trim()); continue; }
-          const am = l.match(/^(?:answer|ans|correct)\s*[:\-]\s*([A-Da-d])/i);
-          if (am) ans = 'abcd'.indexOf(am[1].toLowerCase());
+          const cleanL = l.replace(/^[-*]\s+/, '');
+          const om = cleanL.match(/^[\(\[]?([A-Da-d])[\)\].:]\s*(.+)$/);
+          if (om && opts.length < 4) { opts.push(om[2].trim()); continue; }
+          const am = cleanL.match(/^(?:correct\s+)?(?:answer|ans|correct)\s*[:\-]\s*[\(\[]?([A-Da-d])[\)\]]?/i);
+          if (am) { ans = 'abcd'.indexOf(am[1].toLowerCase()); continue; }
+          if (!opts.length && !/^(?:answer|ans|correct)/i.test(cleanL)) {
+            // continuation of question text
+            continue;
+          }
         }
-        if (qText && opts.length >= 2) out.push({ q: qText, options: opts, answer: Math.max(0, ans) });
+        if (qText && opts.length >= 2) out.push({ q: qText, options: opts, answer: Math.max(0, Math.min(opts.length - 1, ans)) });
       }
       return out;
     }
@@ -2377,6 +2446,22 @@
       showToast('20-Qn AI prompt copied! Paste it into Gemini.', 'green');
     });
 
+    document.getElementById('qz-raw-input').addEventListener('input', (e) => {
+      const statusEl = document.getElementById('qz-parse-status');
+      const v = e.target.value.trim();
+      if (!v) { statusEl.textContent = '0 questions detected'; statusEl.className = 'text-[11px] font-semibold text-gray-500'; return; }
+      try {
+        const list = parseQuizQuestions(v);
+        statusEl.textContent = `${list.length} question(s) detected`;
+        statusEl.className = list.length >= 20
+          ? 'text-[11px] font-semibold text-emerald-700'
+          : (list.length > 0 ? 'text-[11px] font-semibold text-amber-700' : 'text-[11px] font-semibold text-rose-700');
+      } catch {
+        statusEl.textContent = 'Could not read format yet — paste JSON array from Gemini';
+        statusEl.className = 'text-[11px] font-semibold text-rose-700';
+      }
+    });
+
     document.getElementById('btn-publish-quiz').addEventListener('click', async () => {
       const grade = document.getElementById('qz-grade').value;
       const subject = document.getElementById('qz-subject').value.trim();
@@ -2386,11 +2471,13 @@
       let questions = [];
       try { questions = parseQuizQuestions(raw); } catch (e) { showToast('Could not read questions. Paste the JSON array from Gemini.', 'amber'); return; }
       if (!questions.length) { showToast('No valid questions found.', 'amber'); return; }
+      if (questions.length < 20 && !confirm(`Only ${questions.length} question(s) were detected. Publish ${questions.length} questions anyway?`)) return;
       const expires_at = new Date(Date.now() + 7 * 86400000).toISOString();
       const { error } = await sb.from('quizzes').insert({ grade, subject, unit_title, questions, created_by: app.user.id, expires_at });
       if (error) { showToast('Publish failed: ' + error.message, 'amber'); return; }
       document.getElementById('qz-raw-input').value = '';
       document.getElementById('qz-unit').value = '';
+      document.getElementById('qz-parse-status').textContent = '0 questions detected';
       showToast(`Published ${questions.length}-Qn unit quiz (live 7 days)!`, 'green');
       loadQuizzes();
     });
@@ -2653,6 +2740,83 @@
       document.getElementById('lead-phone').value = '';
       showToast('Lead saved!', 'green');
       renderAdminLeads();
+    });
+
+    // ---------- ADD / MANAGE ADMINS ----------
+    function renderManageAdminsModal() {
+      const allProfs = Object.values(app.profilesById || {});
+      const admins = allProfs.filter(p => p.role === 'admin').sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
+      const nonAdmins = allProfs.filter(p => p.role !== 'admin').sort((a, b) => (a.full_name || '').localeCompare(b.full_name || ''));
+
+      const sel = document.getElementById('admin-promote-select');
+      sel.innerHTML = `<option value="">Select a registered user (${nonAdmins.length})...</option>` +
+        nonAdmins.map(p => `<option value="${p.id}">${p.full_name || 'User'} — ${p.email || ''} (${p.role})</option>`).join('');
+
+      const listEl = document.getElementById('admin-current-list');
+      listEl.innerHTML = admins.map(a => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-vk">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-vk-plum-deep truncate">${a.full_name || 'Admin'} ${a.id === app.user.id ? '<span class="text-[10px] font-semibold text-vk-green">(You)</span>' : ''}</div>
+            <div class="text-[11px] text-gray-500 truncate">${a.email || ''}</div>
+          </div>
+          ${a.id !== app.user.id ? `<button type="button" data-demote-admin="${a.id}" data-demote-name="${a.full_name || 'Admin'}" class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 shrink-0">Remove Admin</button>` : ''}
+        </div>
+      `).join('');
+
+      document.querySelectorAll('[data-demote-admin]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const uid = btn.dataset.demoteAdmin;
+          const uname = btn.dataset.demoteName;
+          if (!confirm(`Remove Admin access from ${uname}? They will become a Teacher account.`)) return;
+          const { error } = await sb.from('profiles').update({ role: 'teacher' }).eq('id', uid);
+          if (error) { showToast('Could not update role: ' + error.message, 'amber'); return; }
+          showToast(`${uname} removed from Admins.`, 'green');
+          await loadAllData();
+          renderManageAdminsModal();
+        });
+      });
+    }
+
+    document.getElementById('btn-add-admin').addEventListener('click', () => {
+      if (!app.profile || app.profile.role !== 'admin') return;
+      document.getElementById('admin-promote-email').value = '';
+      renderManageAdminsModal();
+      document.getElementById('modal-manage-admins').classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    document.getElementById('btn-confirm-add-admin').addEventListener('click', async () => {
+      const selectedId = document.getElementById('admin-promote-select').value;
+      const typedEmail = document.getElementById('admin-promote-email').value.trim().toLowerCase();
+      const allProfs = Object.values(app.profilesById || {});
+      let target = selectedId ? app.profilesById[selectedId] : null;
+      if (!target && typedEmail) {
+        target = allProfs.find(p => (p.email || '').toLowerCase() === typedEmail);
+      }
+      if (!target) {
+        showToast('User not found yet. Share the sign-up link so they create an account first.', 'amber');
+        return;
+      }
+      if (target.role === 'admin') {
+        showToast(`${target.full_name || target.email} is already an Admin.`, 'green');
+        return;
+      }
+      const { error } = await sb.from('profiles').update({ role: 'admin' }).eq('id', target.id);
+      if (error) { showToast('Could not add admin: ' + error.message, 'amber'); return; }
+      document.getElementById('admin-promote-email').value = '';
+      showToast(`${target.full_name || target.email} is now an Admin!`, 'green');
+      await loadAllData();
+      renderManageAdminsModal();
+    });
+
+    document.getElementById('btn-copy-admin-signup-link').addEventListener('click', async () => {
+      const link = window.location.origin + window.location.pathname + '?invite=teacher';
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast('Sign-up link copied! Once they sign up, tap + Make Admin.', 'green');
+      } catch {
+        prompt('Copy sign-up link:', link);
+      }
     });
 
     initAuth();
