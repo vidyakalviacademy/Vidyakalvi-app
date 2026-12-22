@@ -49,7 +49,7 @@
     .live-dot { animation: pulseDot 1.4s ease-in-out infinite; }
   </style>
 </head>
-<body class="h-screen flex flex-col overflow-hidden bg-vk-bg text-vk-plum-deep">
+<body class="h-[100dvh] flex flex-col overflow-hidden bg-vk-bg text-vk-plum-deep" style="height: 100dvh;">
 
   <!-- LOGIN SCREEN (Invite-Only Production Auth) -->
   <div id="login-screen" class="fixed inset-0 z-50 bg-vk-bg flex items-center justify-center p-4 overflow-y-auto">
@@ -221,20 +221,18 @@
         <div id="live-banner" class="hidden bg-white border-b border-vk px-3 sm:px-5 py-3 shrink-0 shadow-sm"></div>
         <div id="timeline-feed" class="flex-1 overflow-y-auto scrollbar-thin px-3 sm:px-6 py-4 space-y-3"></div>
 
-        <div class="bg-white border-t border-vk px-3 sm:px-5 py-2.5 shrink-0">
+        <div class="bg-white border-t border-vk px-3.5 sm:px-5 pt-2.5 pb-4 shrink-0" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
           <div id="teacher-composer" class="flex items-center gap-2">
-            <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0">
+            <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0 shadow-sm">
               <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Share Note / Drive Link
             </button>
-            <button id="btn-log-leave-mobile" type="button" class="sm:hidden px-3 py-2 rounded-full text-xs font-semibold bg-vk-soft text-amber-800 shrink-0">Holiday</button>
+            <button id="btn-log-leave-mobile" type="button" class="hidden">Holiday</button>
           </div>
-          <div id="student-composer" class="hidden flex flex-wrap items-center justify-between gap-2">
-            <button id="btn-open-hw-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0">
+          <div id="student-composer" class="hidden flex items-center justify-between gap-2">
+            <button id="btn-open-hw-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shrink-0 shadow-sm">
               <i data-lucide="camera" class="w-3.5 h-3.5"></i> Upload Homework Photo
             </button>
-            <button id="btn-report-noshow-bar" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 shrink-0">
-              <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Tutor Didn't Join? Alert VidyaKalvi
-            </button>
+            <button id="btn-report-noshow-bar" type="button" class="hidden">Tutor Absent</button>
           </div>
         </div>
       </div>
@@ -310,6 +308,8 @@
               <span class="text-[11px] text-gray-500">Tap a student to expand</span>
             </div>
             <div id="admin-course-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            <div id="admin-division-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            <div id="admin-grade-filter-tabs" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
           </div>
           <div id="admin-courses-list" class="divide-y divide-pink-50"></div>
         </div>
@@ -497,12 +497,48 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-semibold mb-1">Course / Subject</label>
-            <input id="enroll-subject" type="text" placeholder="e.g., Maths Mastery" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+            <label class="block text-xs font-semibold mb-1">Division</label>
+            <select id="enroll-division" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="school">School Classes (1–12)</option>
+              <option value="hindi">Hindi</option>
+              <option value="phonics">Phonics</option>
+              <option value="other">Other</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Grade / Class</label>
-            <input id="enroll-grade" type="text" placeholder="e.g., Class 10 CBSE" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+            <label class="block text-xs font-semibold mb-1">Class Mode</label>
+            <select id="enroll-mode" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="online_1on1">Online 1-on-1</option>
+              <option value="online_group">Online Group / Batch</option>
+              <option value="home">Home Tuition</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Course / Subject</label>
+            <input id="enroll-subject" type="text" placeholder="e.g., Maths, Science, Spoken Hindi" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+          <div id="enroll-grade-select-wrap">
+            <label class="block text-xs font-semibold mb-1">Class (1–12)</label>
+            <select id="enroll-grade-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="Class 1">Class 1</option>
+              <option value="Class 2">Class 2</option>
+              <option value="Class 3">Class 3</option>
+              <option value="Class 4">Class 4</option>
+              <option value="Class 5">Class 5</option>
+              <option value="Class 6">Class 6</option>
+              <option value="Class 7">Class 7</option>
+              <option value="Class 8">Class 8</option>
+              <option value="Class 9">Class 9</option>
+              <option value="Class 10">Class 10</option>
+              <option value="Class 11">Class 11</option>
+              <option value="Class 12">Class 12</option>
+            </select>
+          </div>
+          <div id="enroll-grade-text-wrap" class="hidden">
+            <label class="block text-xs font-semibold mb-1">Level / Track</label>
+            <input id="enroll-grade" type="text" placeholder="e.g., Level 1, Prathmic" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -515,7 +551,7 @@
             <select id="enroll-student" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold"></select>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold mb-1">Classes / Mo</label>
             <input id="enroll-target" type="number" min="1" max="31" value="12" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
@@ -524,20 +560,6 @@
             <label class="block text-xs font-semibold mb-1">Rate (₹/hr)</label>
             <input id="enroll-rate" type="number" min="100" step="50" value="500" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">Format</label>
-            <select id="enroll-type" class="w-full px-2 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
-              <option value="one_on_one">1-on-1</option>
-              <option value="batch">Small Batch</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Class Mode</label>
-          <select id="enroll-mode" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
-            <option value="online">Online Class</option>
-            <option value="home">Home Tuition</option>
-          </select>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -724,6 +746,8 @@
       search: '',
       adminTab: 'sessions',
       adminCourseFilter: 'all',
+      adminDivisionFilter: 'all',
+      adminGradeFilter: 'all',
       expandedStudents: {},
       infoDrawerOpen: false,
       pollInterval: null,
@@ -890,7 +914,7 @@
         const live = app.sessions.find(s => s.class_id === c.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
         const teacher = app.profilesById[c.teacher_id];
         const title = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (${c.subject})` : c.title;
-        const initials = title.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const initials = title.replace(/[^a-zA-Z ]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'VK';
         return `
           <button type="button" data-cid="${c.id}" class="chat-row w-full text-left px-3.5 py-3 flex items-center gap-3 ${c.id === app.activeClassId ? 'bg-vk-soft' : 'hover:bg-vk-bg'}">
             <div class="relative shrink-0">
@@ -1172,17 +1196,33 @@
 
       const teacherList = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
       const studentList = Object.values(app.profilesById).filter(p => p.role === 'student');
-      const getMode = (c) => (c.delivery_mode === 'home' ? 'home' : 'online');
+      const getMode = (c) => {
+        if (c.delivery_mode === 'home') return 'home';
+        if (c.delivery_mode === 'online_group' || c.class_type === 'batch') return 'online_group';
+        return 'online_1on1';
+      };
+      const getModeLabel = (m) => m === 'home' ? 'Home Tuition' : m === 'online_group' ? 'Online Group' : 'Online 1-on-1';
+      const getDivision = (c) => {
+        if (c.division && ['school', 'hindi', 'phonics', 'other'].includes(c.division)) return c.division;
+        const txt = `${c.subject || ''} ${c.grade || ''}`.toLowerCase();
+        if (txt.includes('hindi')) return 'hindi';
+        if (txt.includes('phonics')) return 'phonics';
+        if (/class\s*(1[0-2]|[1-9])\b/.test(txt)) return 'school';
+        return 'other';
+      };
+      const getGradeNum = (c) => {
+        const m = String(c.grade || '').match(/class\s*(1[0-2]|[1-9])\b/i);
+        return m ? `Class ${m[1]}` : '';
+      };
 
-      // Category filter tabs (All | Home Tuition | Online Class | 1-on-1 | Small Batch)
-      const filterDefs = [
-        { key: 'all', label: 'All', count: app.classes.length },
-        { key: 'home', label: 'Home Tuition', count: app.classes.filter(c => getMode(c) === 'home').length },
-        { key: 'online', label: 'Online Class', count: app.classes.filter(c => getMode(c) === 'online').length },
-        { key: 'one_on_one', label: '1-on-1', count: app.classes.filter(c => c.class_type !== 'batch').length },
-        { key: 'batch', label: 'Small Batch', count: app.classes.filter(c => c.class_type === 'batch').length }
+      // Row 1: Mode Tabs (All | Online 1-on-1 | Online Group | Home Tuition)
+      const modeDefs = [
+        { key: 'all', label: 'All Modes', count: app.classes.length },
+        { key: 'online_1on1', label: 'Online 1-on-1', count: app.classes.filter(c => getMode(c) === 'online_1on1').length },
+        { key: 'online_group', label: 'Online Group', count: app.classes.filter(c => getMode(c) === 'online_group').length },
+        { key: 'home', label: 'Home Tuition', count: app.classes.filter(c => getMode(c) === 'home').length }
       ];
-      document.getElementById('admin-course-filter-tabs').innerHTML = filterDefs.map(f => `
+      document.getElementById('admin-course-filter-tabs').innerHTML = modeDefs.map(f => `
         <button type="button" data-course-filter="${f.key}" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap ${
           app.adminCourseFilter === f.key ? 'bg-vk-plum text-white' : 'bg-vk-soft text-vk-plum-deep hover:bg-pink-100'
         }">${f.label} (${f.count})</button>
@@ -1195,11 +1235,60 @@
         });
       });
 
-      const filteredClasses = app.classes.filter(c => {
-        if (app.adminCourseFilter === 'home') return getMode(c) === 'home';
-        if (app.adminCourseFilter === 'online') return getMode(c) === 'online';
-        if (app.adminCourseFilter === 'one_on_one') return c.class_type !== 'batch';
-        if (app.adminCourseFilter === 'batch') return c.class_type === 'batch';
+      const modeFiltered = app.classes.filter(c => app.adminCourseFilter === 'all' || getMode(c) === app.adminCourseFilter);
+
+      // Row 2: Division Tabs (All | Classes 1–12 | Hindi | Phonics | Other)
+      const divDefs = [
+        { key: 'all', label: 'All Divisions', count: modeFiltered.length },
+        { key: 'school', label: 'Classes 1–12', count: modeFiltered.filter(c => getDivision(c) === 'school').length },
+        { key: 'hindi', label: 'Hindi', count: modeFiltered.filter(c => getDivision(c) === 'hindi').length },
+        { key: 'phonics', label: 'Phonics', count: modeFiltered.filter(c => getDivision(c) === 'phonics').length },
+        { key: 'other', label: 'Other', count: modeFiltered.filter(c => getDivision(c) === 'other').length }
+      ];
+      document.getElementById('admin-division-filter-tabs').innerHTML = divDefs.map(f => `
+        <button type="button" data-division-filter="${f.key}" class="px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border ${
+          app.adminDivisionFilter === f.key ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-vk-plum-deep border-vk hover:bg-vk-soft'
+        }">${f.label} (${f.count})</button>
+      `).join('');
+      document.querySelectorAll('[data-division-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          app.adminDivisionFilter = btn.dataset.divisionFilter;
+          if (app.adminDivisionFilter !== 'school') app.adminGradeFilter = 'all';
+          renderAdmin();
+          lucide.createIcons();
+        });
+      });
+
+      // Row 3: Class 1–12 pills when School Classes (1–12) division is selected
+      const gradeBar = document.getElementById('admin-grade-filter-tabs');
+      if (app.adminDivisionFilter === 'school') {
+        gradeBar.classList.remove('hidden');
+        const schoolPool = modeFiltered.filter(c => getDivision(c) === 'school');
+        const gradeBtns = [{ key: 'all', label: 'All (1–12)', count: schoolPool.length }].concat(
+          Array.from({ length: 12 }, (_, i) => {
+            const lbl = `Class ${i + 1}`;
+            return { key: lbl, label: lbl, count: schoolPool.filter(c => getGradeNum(c) === lbl).length };
+          })
+        );
+        gradeBar.innerHTML = gradeBtns.map(g => `
+          <button type="button" data-grade-filter="${g.key}" class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${
+            app.adminGradeFilter === g.key ? 'bg-vk-plum text-white' : 'bg-vk-bg text-vk-plum-deep border border-vk'
+          }">${g.label}${g.count ? ` (${g.count})` : ''}</button>
+        `).join('');
+        document.querySelectorAll('[data-grade-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            app.adminGradeFilter = btn.dataset.gradeFilter;
+            renderAdmin();
+            lucide.createIcons();
+          });
+        });
+      } else {
+        gradeBar.classList.add('hidden');
+      }
+
+      const filteredClasses = modeFiltered.filter(c => {
+        if (app.adminDivisionFilter !== 'all' && getDivision(c) !== app.adminDivisionFilter) return false;
+        if (app.adminDivisionFilter === 'school' && app.adminGradeFilter !== 'all' && getGradeNum(c) !== app.adminGradeFilter) return false;
         return true;
       });
 
@@ -1280,8 +1369,8 @@
                           <div class="flex flex-wrap items-center justify-between gap-1.5">
                             <div class="font-bold text-vk-plum-deep">${c.subject} <span class="font-normal text-gray-500">• ${c.grade} • ₹${c.hourly_rate}/hr</span></div>
                             <div class="flex items-center gap-1">
-                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${modeVal === 'home' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-blue-800 border border-blue-200'}">${modeVal === 'home' ? 'Home Tuition' : 'Online Class'}</span>
-                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-vk-soft text-vk-plum">${c.class_type === 'batch' ? 'Batch' : '1-on-1'}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${modeVal === 'home' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-blue-800 border border-blue-200'}">${getModeLabel(modeVal)}</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-vk-soft text-vk-plum uppercase">${getDivision(c) === 'school' ? (getGradeNum(c) || 'Class 1-12') : getDivision(c)}</span>
                             </div>
                           </div>
                           <div class="flex flex-wrap items-center gap-1.5">${linkedChips}</div>
@@ -1294,7 +1383,8 @@
                               ${teacherList.map(t => `<option value="${t.id}" ${c.teacher_id === t.id ? 'selected' : ''}>${t.full_name}</option>`).join('')}
                             </select>
                             <select data-edit-mode="${c.id}" class="px-2.5 py-1 rounded-full border border-vk bg-vk-bg text-xs font-semibold">
-                              <option value="online" ${modeVal === 'online' ? 'selected' : ''}>Online Class</option>
+                              <option value="online_1on1" ${modeVal === 'online_1on1' ? 'selected' : ''}>Online 1-on-1</option>
+                              <option value="online_group" ${modeVal === 'online_group' ? 'selected' : ''}>Online Group</option>
                               <option value="home" ${modeVal === 'home' ? 'selected' : ''}>Home Tuition</option>
                             </select>
                             ${availableStudents.length ? `
@@ -1340,9 +1430,10 @@
       });
       document.querySelectorAll('[data-edit-mode]').forEach(sel => {
         sel.addEventListener('change', async () => {
-          const { error } = await sb.from('classes').update({ delivery_mode: sel.value }).eq('id', sel.dataset.editMode);
-          if (error) { showToast('Run the 1-line SQL to enable Home/Online mode: ' + error.message, 'amber'); return; }
-          showToast(sel.value === 'home' ? 'Switched to Home Tuition!' : 'Switched to Online Class!', 'green');
+          const nextClassType = sel.value === 'online_group' ? 'batch' : 'one_on_one';
+          const { error } = await sb.from('classes').update({ delivery_mode: sel.value, class_type: nextClassType }).eq('id', sel.dataset.editMode);
+          if (error) { showToast('Could not update mode: ' + error.message, 'amber'); return; }
+          showToast('Class mode updated!', 'green');
           loadAllData();
         });
       });
@@ -1681,25 +1772,37 @@
       document.getElementById('enroll-student').innerHTML = `<option value="">(Link later)</option>` + students.map(s => `<option value="${s.id}">${s.full_name} (${s.email})</option>`).join('');
       document.getElementById('modal-enroll').classList.remove('hidden');
     });
+    document.getElementById('enroll-division').addEventListener('change', (e) => {
+      const isSchool = e.target.value === 'school';
+      document.getElementById('enroll-grade-select-wrap').classList.toggle('hidden', !isSchool);
+      document.getElementById('enroll-grade-text-wrap').classList.toggle('hidden', isSchool);
+    });
+
     document.getElementById('btn-submit-enroll').addEventListener('click', async () => {
       const title = document.getElementById('enroll-title').value.trim();
       const subject = document.getElementById('enroll-subject').value.trim();
-      const grade = document.getElementById('enroll-grade').value.trim() || 'Student';
+      const division = document.getElementById('enroll-division').value;
+      const modeVal = document.getElementById('enroll-mode').value;
+      const grade = division === 'school'
+        ? document.getElementById('enroll-grade-select').value
+        : (document.getElementById('enroll-grade').value.trim() || division.charAt(0).toUpperCase() + division.slice(1));
       const teacher_id = document.getElementById('enroll-teacher').value;
       const student_id = document.getElementById('enroll-student').value;
       if (!title || !subject) { showToast('Enter name and subject', 'amber'); return; }
       const payload = {
         title, subject, grade, teacher_id,
-        class_type: document.getElementById('enroll-type').value,
-        delivery_mode: document.getElementById('enroll-mode').value,
+        class_type: modeVal === 'online_group' ? 'batch' : 'one_on_one',
+        delivery_mode: modeVal,
+        division,
         monthly_target: Number(document.getElementById('enroll-target').value) || 12,
         hourly_rate: Number(document.getElementById('enroll-rate').value) || 500,
         parent_phone: document.getElementById('enroll-phone').value.trim(),
         meet_url: document.getElementById('enroll-meet').value.trim()
       };
       let { data: created, error } = await sb.from('classes').insert(payload).select().single();
-      if (error && error.message && error.message.includes('delivery_mode')) {
-        delete payload.delivery_mode;
+      if (error && error.message && (error.message.includes('division') || error.message.includes('delivery_mode'))) {
+        delete payload.division;
+        if (error.message.includes('delivery_mode')) delete payload.delivery_mode;
         ({ data: created, error } = await sb.from('classes').insert(payload).select().single());
       }
       if (error) { showToast(error.message, 'amber'); return; }
