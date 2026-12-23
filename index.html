@@ -47,6 +47,17 @@
       50% { opacity: 0.45; transform: scale(1.25); }
     }
     .live-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+  
+    #hs-canvas {
+      background-color: #ffffff !important;
+      color-scheme: light !important;
+      forced-color-adjust: none !important;
+    }
+    .vk-offline-bar {
+      background: #FEF3C7;
+      color: #92400E;
+      border-bottom: 1px solid #F59E0B;
+    }
   </style>
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden bg-vk-bg text-vk-plum-deep" style="height: 100dvh;">
@@ -105,7 +116,10 @@
         </div>
       </form>
 
-      <div class="text-center">
+      <div class="text-center flex flex-col gap-1.5">
+        <button id="btn-forgot-pass" type="button" class="text-xs font-semibold text-gray-600 hover:text-vk-plum hover:underline">
+          Forgot Password? Reset via Email
+        </button>
         <button id="btn-magic-link" type="button" class="text-xs font-semibold text-vk-plum hover:underline">
           Or send a one-tap Magic Link to my email
         </button>
@@ -136,6 +150,9 @@
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
         </button>
       </div>
+      <button id="btn-install-pwa" type="button" class="hidden inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm" title="Install VidyaKalvi App">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Install App</span>
+      </button>
       <button id="btn-open-quizzes" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100" title="Weekly Unit Quizzes">
         <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-vk-plum"></i> <span class="hidden sm:inline">Quizzes</span>
       </button>
@@ -147,6 +164,12 @@
       </button>
     </div>
   </header>
+
+  <!-- OFFLINE / WEAK INTERNET BANNER -->
+  <div id="vk-offline-banner" class="hidden vk-offline-bar px-4 py-1.5 text-xs font-semibold flex items-center justify-center gap-2 shrink-0 z-50">
+    <i data-lucide="wifi-off" class="w-3.5 h-3.5 shrink-0"></i>
+    <span>You're offline — reconnect before saving attendance, notes, or payments.</span>
+  </div>
 
   <!-- GLOBAL ANNOUNCEMENT / HOLIDAY BANNER -->
   <div id="global-announcement-bar" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex items-center justify-between gap-2 shrink-0">
@@ -168,6 +191,7 @@
           <button type="button" data-filter="all" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-plum text-white shrink-0">All</button>
           <button type="button" data-filter="one_on_one" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">1-on-1</button>
           <button type="button" data-filter="batch" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">Small Batch</button>
+          <button type="button" data-filter="home" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">Home Tuition</button>
           <button type="button" data-filter="live" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-soft text-vk-plum-deep hover:bg-pink-100 shrink-0">Live Now</button>
         </div>
       </div>
@@ -226,7 +250,16 @@
             <button id="btn-log-leave" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
               <i data-lucide="calendar-off" class="w-3.5 h-3.5 text-amber-600"></i> Holiday
             </button>
-            <button id="btn-report-noshow" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">
+            <a id="btn-add-gcal" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100" title="Add weekly class to Google Calendar">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> <span>Add to Calendar</span>
+          </a>
+          <button id="btn-reschedule-notice" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100" title="Log shifted class time without makeup count">
+            <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-vk-plum"></i> <span>Rescheduled</span>
+          </button>
+          <button id="btn-parent-absent-today" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100" title="Notify tutor student is absent today">
+            <i data-lucide="user-x" class="w-3.5 h-3.5"></i> <span>Absent Today</span>
+          </button>
+          <button id="btn-report-noshow" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100">
               <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Tutor Absent?
             </button>
           </div>
@@ -288,6 +321,10 @@
           <p class="text-xs text-gray-600">Live cloud sync • Attendance logs, classes/month, Fee Calculator &amp; WhatsApp billing.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-vk text-xs font-semibold text-vk-plum-deep shadow-sm">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-vk-plum"></i>
+            <select id="admin-month-select" class="bg-transparent font-bold text-vk-plum-deep focus:outline-none cursor-pointer"></select>
+          </div>
           <button id="btn-open-enroll" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Course / Class
           </button>
@@ -356,6 +393,26 @@
             <div id="admin-grade-filter-tabs" class="hidden flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
           </div>
           <div id="admin-courses-list" class="divide-y divide-pink-50"></div>
+        </div>
+
+        <!-- V28: PRIVATE PARENT FEEDBACK INBOX (ADMIN ONLY) -->
+        <div id="admin-parent-feedback-box" class="hidden bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk bg-vk-soft/60 flex items-center justify-between">
+            <h2 class="font-bold text-sm text-vk-plum-deep flex items-center gap-1.5"><i data-lucide="message-square-heart" class="w-4 h-4 text-vk-plum"></i> Private Parent Feedback (Admin Only)</h2>
+            <span id="admin-feedback-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-vk-plum text-white">0</span>
+          </div>
+          <div id="admin-feedback-list" class="divide-y divide-pink-50 max-h-60 overflow-y-auto scrollbar-thin"></div>
+        </div>
+
+        <!-- V25/V28: TUTOR SUMMARY — CLASSES & HOURS PER STUDENT -->
+        <div class="bg-white border border-vk rounded-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-vk flex items-center justify-between gap-2">
+            <div>
+              <h2 class="font-bold text-sm text-vk-plum-deep">Tutor Summary — Classes &amp; Hours per Student</h2>
+              <p class="text-[11px] text-gray-500">Grouped by Tutor for the selected month &amp; overall</p>
+            </div>
+          </div>
+          <div id="admin-tutor-summary-list" class="divide-y divide-pink-50"></div>
         </div>
 
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
@@ -453,6 +510,7 @@
 
       <!-- TAB 4: Fee Paid Ledger (Admin) -->
       <div id="admin-tab-feepaid" class="hidden space-y-4">
+        <div id="admin-net-profit-banner" class="bg-white border-2 border-vk-plum/25 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3"></div>
         <div id="admin-feepaid-kpis" class="grid grid-cols-3 gap-2.5"></div>
 
         <div id="admin-pending-dues-box" class="bg-white border border-amber-200 rounded-2xl p-4 space-y-2.5"></div>
@@ -514,8 +572,9 @@
             <select id="lead-status" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold">
               <option value="New">New Enquiry</option>
               <option value="Demo Scheduled">Demo Scheduled</option>
+              <option value="Demo Done">Demo Done</option>
               <option value="Enrolled">Enrolled</option>
-              <option value="Closed">Closed</option>
+              <option value="Follow-up">Follow-up</option>
             </select>
           </div>
           <button id="btn-add-lead" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum">
@@ -631,6 +690,17 @@
             <input id="enroll-grade" type="text" placeholder="e.g., Level 1, Prathmic" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
           </div>
         </div>
+        <div id="enroll-board-wrap">
+          <label class="block text-xs font-semibold mb-1">School Board</label>
+          <select id="enroll-board" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+            <option value="CBSE">CBSE</option>
+            <option value="State Board (TN / Samacheer)">State Board (TN / Samacheer)</option>
+            <option value="ICSE">ICSE</option>
+            <option value="IGCSE">IGCSE</option>
+            <option value="IB">IB</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold mb-1">Assign Teacher</label>
@@ -661,9 +731,23 @@
             <input id="enroll-meet" type="url" placeholder="https://meet.google.com/..." class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Weekly Timetable / Class Timing (Optional)</label>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-semibold mb-1">2nd Parent WhatsApp (Optional)</label>
+            <input id="enroll-phone2" type="tel" placeholder="Mom / Dad 2nd number" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Student Birthday (Optional)</label>
+            <input id="enroll-dob" type="date" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+          </div>
+        </div>
+        <div id="enroll-schedule-wrap">
+          <label class="block text-xs font-semibold mb-1">Weekly Timetable — Online Only (Tutor can update anytime)</label>
           <input id="enroll-schedule" type="text" placeholder="e.g., Mon / Wed / Fri • 6:00 PM" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div id="enroll-address-wrap" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Home Tuition Address / Google Maps Link (Optional)</label>
+          <input id="enroll-address" type="text" placeholder="e.g., Nanganallur 4th Main Rd or https://maps.app.goo.gl/..." class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
         </div>
       </div>
       <div class="flex justify-end gap-2">
@@ -707,10 +791,10 @@
       <div class="space-y-3">
         <div>
           <label class="block text-xs font-semibold mb-1">Reason</label>
-          <select id="leave-reason-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl">
-            <option value="Student Absent">Student Absent</option>
-            <option value="Tutor Leave">Tutor Leave</option>
-            <option value="Public Holiday">Public Holiday</option>
+          <select id="leave-reason-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+            <option value="Student Leave (Notice Given)">Student Leave (Notice Given)</option>
+            <option value="Tutor Leave (Issue Make-Up)">Tutor Leave (Issue Make-Up)</option>
+            <option value="Festival / Academy Holiday">Festival / Academy Holiday</option>
           </select>
         </div>
         <div>
@@ -821,8 +905,18 @@
         <button type="button" data-close-modal="modal-admin-note" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">1. Class / Level</label>
+            <select id="an-class-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">2. Subject</label>
+            <select id="an-subject-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+          </div>
+        </div>
         <div>
-          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Send To</label>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">3. Student(s)</label>
           <select id="an-target-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
         </div>
         <div>
@@ -933,7 +1027,15 @@
 
       <div id="quiz-creator-panel" class="hidden bg-vk-bg border border-vk rounded-2xl p-3.5 space-y-2.5 text-xs">
         <div class="font-bold text-vk-plum-deep">Publish New 20-Question Unit Quiz</div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <select id="qz-board" class="px-3 py-2 bg-white border border-vk rounded-xl font-semibold">
+            <option value="CBSE">CBSE</option>
+            <option value="State Board (TN / Samacheer)">TN State Board</option>
+            <option value="ICSE">ICSE</option>
+            <option value="IGCSE">IGCSE</option>
+            <option value="IB">IB</option>
+            <option value="General">General</option>
+          </select>
           <select id="qz-grade" class="px-3 py-2 bg-white border border-vk rounded-xl font-semibold">
               <option value="Class 1">Class 1</option>
               <option value="Class 2">Class 2</option>
@@ -997,6 +1099,40 @@
   </div>
 
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+
+  <!-- MODAL: Admin Chat View (Quality & Safeguarding) -->
+  <div id="modal-admin-chat" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-vk bg-vk-soft/60 flex items-center justify-between">
+        <div class="min-w-0">
+          <h3 id="admin-chat-title" class="font-bold text-sm text-vk-plum-deep truncate">Course Chat Log</h3>
+          <p id="admin-chat-sub" class="text-[11px] text-gray-500 truncate">Read-only safeguarding &amp; quality view</p>
+        </div>
+        <button type="button" data-close-modal="modal-admin-chat" class="p-1.5 rounded-full hover:bg-vk-soft shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="admin-chat-body" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-2.5 bg-vk-bg text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Private Parent Feedback (Admin Only) -->
+  <div id="modal-parent-feedback" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-vk bg-vk-soft/60 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm text-vk-plum-deep">Share Private Feedback with VidyaKalvi</h3>
+          <p class="text-[11px] text-gray-500">Visible only to VidyaKalvi Admin — never shown to tutors.</p>
+        </div>
+        <button type="button" data-close-modal="modal-parent-feedback" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-3 text-xs">
+        <textarea id="pf-text" rows="4" placeholder="Share how classes are going, any concerns, or suggestions..." class="w-full p-3 bg-vk-bg border border-vk rounded-xl focus:outline-none focus:border-vk-plum"></textarea>
+        <button id="btn-submit-parent-feedback" type="button" class="w-full py-2.5 rounded-full bg-vk-plum text-white text-xs font-bold hover-vk-plum shadow-sm">
+          Send Privately to Admin
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ---------- SUPABASE LIVE CONFIG ----------
@@ -1128,8 +1264,8 @@
         sb.from('profiles').select('*'),
         sb.from('classes').select('*').order('created_at', { ascending: false }),
         sb.from('class_members').select('*'),
-        sb.from('sessions').select('*').order('created_at', { ascending: true }).limit(200),
-        sb.from('attachments').select('*').order('created_at', { ascending: true }).limit(200),
+        sb.from('sessions').select('*').order('created_at', { ascending: false }).limit(500),
+        sb.from('attachments').select('*').order('created_at', { ascending: false }).limit(500),
         sb.from('app_settings').select('*')
       ]);
 
@@ -1140,8 +1276,8 @@
       (profsRes.data || []).forEach(p => { app.profilesById[p.id] = p; });
       app.classes = clsRes.data || [];
       app.classMembers = memRes.data || [];
-      app.sessions = sessRes.data || [];
-      app.attachments = attRes.data || [];
+      app.sessions = (sessRes.data || []).slice().reverse();
+      app.attachments = (attRes.data || []).slice().reverse();
       const diffSetting = (setRes.data || []).find(s => s.key === 'max_diff_seconds');
       app.maxDiffSec = diffSetting ? Number(diffSetting.value) : 60;
       const annSetting = (setRes.data || []).find(s => s.key === 'announcement_banner');
@@ -1156,6 +1292,7 @@
       const annInp = document.getElementById('admin-announcement-input');
       if (annInp && document.activeElement !== annInp) annInp.value = app.announcement;
 
+      if (typeof loadQuizzes === 'function') loadQuizzes().catch(() => {});
       if (app.profile.role === 'admin') {
         const payRes = await sb.from('fee_payments').select('*').order('billing_month', { ascending: false });
         app.payments = payRes.data || [];
@@ -1990,7 +2127,7 @@
         `Plan: ${plan === 'quarterly' ? 'Quarterly (10% off)' : 'Monthly'} (₹${rate}/hr)`,
         `Total Fee: ₹${total.toLocaleString('en-IN')}`,
         `Status: ${isPaid ? 'PAID' : 'Pending'}`,
-        incProg && cls.progress_note ? `\nMonthly Progress Note:\n"${cls.progress_note}"` : null,
+        incProg && (typeof parseCourseMeta === "function" ? parseCourseMeta(cls).note : cls.progress_note) ? `\nMonthly Progress Note:\n"${typeof parseCourseMeta === "function" ? parseCourseMeta(cls).note : cls.progress_note}"` : null,
         ``,
         `Thank you for learning with VidyaKalvi Academy!`
       ].filter(x => x !== null).join('\n');
@@ -2431,7 +2568,7 @@
       if (!monthInp.value) monthInp.value = new Date().toISOString().slice(0, 7);
 
       // Pending Dues (This Month) with 1-tap WhatsApp reminder
-      const curMo = new Date().toISOString().slice(0, 7);
+      const curMo = (typeof getSelectedAdminMonth === 'function') ? getSelectedAdminMonth() : new Date().toISOString().slice(0, 7);
       const pendingItems = app.classes.map(c => {
         const moSess = app.sessions.filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(curMo));
         const classesTaken = moSess.length;
@@ -2446,7 +2583,7 @@
           ? Math.max(0, collectible - partialAmt) || partialAmt
           : Math.max(0, collectible - paidAmt);
         return { c, classesTaken, classesPaid, classesLeft, hrsMo, collectible, paidAmt, partialAmt, dueAmt, payRow };
-      }).filter(x => x.dueAmt > 0 || x.classesLeft > 0 || (x.payRow && x.payRow.status !== 'paid'));
+      }).filter(x => !(typeof parseCourseMeta === 'function' && parseCourseMeta(x.c).meta.paused) && (x.dueAmt > 0 || x.classesLeft > 0 || (x.payRow && x.payRow.status !== 'paid')));
 
       const pendBox = document.getElementById('admin-pending-dues-box');
       pendBox.innerHTML = `
@@ -2899,6 +3036,7 @@
         <tr><th>Receipt Number</th><td>${receiptNo}</td></tr>
         <tr><th>Date of Payment</th><td>${paidDate}</td></tr>
         <tr><th>Student Name</th><td>${studentName}</td></tr>
+        ${cls && cls.parent_phone ? `<tr><th>Parent Phone</th><td>${cls.parent_phone}</td></tr>` : ''}
         <tr><th>Course &amp; Class</th><td>${cls ? `${cls.subject} (${cls.grade})` : 'Tuition Course'}</td></tr>
         <tr><th>Billing Month</th><td>${p.billing_month}</td></tr>
         <tr><th>Payment Mode</th><td>${p.payment_mode || 'UPI'}</td></tr>
@@ -3192,7 +3330,7 @@
       hsCtx.clearRect(0, 0, hsCanvas.width, hsCanvas.height);
       hsHasDrawn = false;
     }
-    document.getElementById('btn-hs-clear').addEventListener('click', clearHomeSignPad);
+    document.getElementById('btn-hs-clear').addEventListener('click', () => window.clearHomeSignPad());
 
     function openHomeSignModal(cls, live) {
       hsActiveClass = cls;
@@ -3348,7 +3486,7 @@
     function buildStudentMonthStats(groupKey) {
       const g = (app.studentGroupsByKey || {})[groupKey];
       if (!g) return null;
-      const curMo = new Date().toISOString().slice(0, 7);
+      const curMo = (typeof getSelectedAdminMonth === 'function') ? getSelectedAdminMonth() : new Date().toISOString().slice(0, 7);
       const moLabel = new Date(curMo + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
       const studentIds = new Set();
       g.courses.forEach(c => app.classMembers.filter(m => m.class_id === c.id).forEach(m => studentIds.add(m.student_id)));
@@ -3525,7 +3663,8 @@
       btn.disabled = true;
       btn.textContent = 'Generating 20 MCQs...';
       try {
-        const promptText = `Create exactly 20 age-appropriate multiple choice questions for Indian school students in ${grade}, Subject: ${subj}, Unit/Chapter: ${unit}. Return a JSON array of 20 objects, each with keys: "q" (string), "options" (array of 4 strings), and "answer" (integer 0, 1, 2, or 3 representing the correct option index).`;
+        const board = document.getElementById("qz-board")?.value || "CBSE";
+        const promptText = `Create exactly 20 age-appropriate multiple choice questions aligned to ${board} syllabus for Indian school students in ${grade}, Subject: ${subj}, Unit/Chapter: ${unit}. Return a JSON array of 20 objects, each with keys: "q" (string), "options" (array of 4 strings), and "answer" (integer 0, 1, 2, or 3 representing the correct option index).`;
         const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3554,6 +3693,1269 @@
     });
 
     initAuth();
+  
+    // =========================================================================
+    // VIDYAKALVI ACADEMY PWA — V28 UNIFIED UPGRADE MODULE (ZERO SQL NEEDED)
+    // =========================================================================
+    (function initVidyaKalviV28() {
+      const META_TAG_RE = /\n?\[\[VK_META:([\s\S]*?)\]\]\s*$/;
+
+      window.parseCourseMeta = function(cls) {
+        const raw = String((cls && cls.progress_note) || '');
+        const m = raw.match(META_TAG_RE);
+        if (!m) return { note: raw.trim(), meta: {} };
+        try {
+          const meta = JSON.parse(m[1]);
+          return { note: raw.replace(META_TAG_RE, '').trim(), meta: meta && typeof meta === 'object' ? meta : {} };
+        } catch (e) {
+          return { note: raw.replace(META_TAG_RE, '').trim(), meta: {} };
+        }
+      };
+
+      window.serializeCourseMeta = function(noteText, meta) {
+        const cleanNote = String(noteText || '').replace(META_TAG_RE, '').trim();
+        const cleanedMeta = {};
+        Object.keys(meta || {}).forEach(k => {
+          const v = meta[k];
+          if (v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length)) cleanedMeta[k] = v;
+        });
+        if (!Object.keys(cleanedMeta).length) return cleanNote;
+        return (cleanNote ? cleanNote + '\n' : '') + '[[VK_META:' + JSON.stringify(cleanedMeta) + ']]';
+      };
+
+      window.extractBoardFromGrade = function(gradeStr) {
+        const s = String(gradeStr || '');
+        const m = s.match(/\(([^)]+)\)\s*$/);
+        return m ? m[1] : '';
+      };
+
+      window.setBoardInGrade = function(gradeStr, board) {
+        const base = String(gradeStr || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+        return board ? `${base} (${board})` : base;
+      };
+
+      window.getSelectedAdminMonth = function() {
+        const sel = document.getElementById('admin-month-select');
+        return (sel && sel.value) ? sel.value : new Date().toISOString().slice(0, 7);
+      };
+
+      // Populate Admin Month Switcher (last 12 months)
+      function populateAdminMonthSwitcher() {
+        const sel = document.getElementById('admin-month-select');
+        if (!sel || sel.options.length > 0) return;
+        const now = new Date();
+        const months = [];
+        for (let i = 0; i < 12; i++) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+          const lbl = d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+          months.push({ val, lbl });
+        }
+        sel.innerHTML = months.map(m => `<option value="${m.val}">${m.lbl}</option>`).join('');
+        sel.addEventListener('change', () => {
+          renderAdmin();
+          if (typeof renderAdminFeePaid === 'function') renderAdminFeePaid();
+          lucide.createIcons();
+        });
+      }
+      populateAdminMonthSwitcher();
+
+      // 1. Offline / Weak Internet Banner
+      function syncOfflineBanner() {
+        const el = document.getElementById('vk-offline-banner');
+        if (el) el.classList.toggle('hidden', navigator.onLine);
+      }
+      window.addEventListener('online', () => { syncOfflineBanner(); showToast('Back online!', 'green'); });
+      window.addEventListener('offline', syncOfflineBanner);
+      syncOfflineBanner();
+
+      // 2. 1-Tap Install App Banner
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('btn-install-pwa');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.classList.remove('hidden');
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const { outcome } = await deferredInstallPrompt.userChoice;
+          if (outcome === 'accepted') installBtn.classList.add('hidden');
+          deferredInstallPrompt = null;
+        });
+      }
+
+      // 3. Forgot Password on Login
+      const forgotBtn = document.getElementById('btn-forgot-pass');
+      if (forgotBtn) {
+        forgotBtn.addEventListener('click', async () => {
+          const email = (document.getElementById('login-email').value || '').trim();
+          if (!email) { showToast('Enter your registered email address first.', 'amber'); return; }
+          forgotBtn.disabled = true;
+          forgotBtn.textContent = 'Sending reset link...';
+          const { error } = await sb.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          forgotBtn.disabled = false;
+          forgotBtn.textContent = 'Forgot Password? Reset via Email';
+          if (error) { showToast('Reset failed: ' + error.message, 'amber'); return; }
+          showToast('Password reset link sent to ' + email, 'green');
+        });
+      }
+
+      // 4. Anti-Double-Tap Lock on Save/Submit Buttons
+      const LOCK_IDS = [
+        'btn-submit-enroll', 'btn-confirm-end-class', 'btn-submit-leave', 'btn-submit-note',
+        'btn-submit-hw', 'btn-an-send', 'btn-hs-save', 'btn-record-feepaid',
+        'btn-publish-quiz', 'btn-add-lead', 'btn-send-quick-msg', 'btn-submit-parent-feedback'
+      ];
+      LOCK_IDS.forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.addEventListener('click', () => {
+          if (b.dataset.vkLocked === '1') return;
+          b.dataset.vkLocked = '1';
+          const prevOpacity = b.style.opacity;
+          b.style.opacity = '0.65';
+          setTimeout(() => {
+            b.dataset.vkLocked = '0';
+            b.style.opacity = prevOpacity;
+          }, 1600);
+        }, true);
+      });
+
+      // 5. Dark-Mode-Proof Signature Pad Reinforcement
+      const _origClearHomeSignPad = typeof clearHomeSignPad === 'function' ? clearHomeSignPad : null;
+      if (_origClearHomeSignPad) {
+        window.clearHomeSignPad = function() {
+          _origClearHomeSignPad();
+          try {
+            if (hsCtx && hsCanvas) {
+              hsCtx.save();
+              hsCtx.fillStyle = '#FFFFFF';
+              hsCtx.fillRect(0, 0, hsCanvas.width, hsCanvas.height);
+              hsCtx.restore();
+              hsCtx.strokeStyle = '#2E0D22';
+              hsCtx.lineWidth = 2.8;
+              hsCtx.lineCap = 'round';
+              hsCtx.lineJoin = 'round';
+            }
+          } catch (e) {}
+        };
+      }
+
+      // 6. Toggle Enroll Modal fields: Hide Timetable & Meet for Home Tuition, show Address for Home Tuition
+      const enrollModeSel = document.getElementById('enroll-mode');
+      const enrollDivSel = document.getElementById('enroll-division');
+      function syncEnrollModeFields() {
+        const isHome = enrollModeSel && enrollModeSel.value === 'home';
+        const schedWrap = document.getElementById('enroll-schedule-wrap');
+        const addrWrap = document.getElementById('enroll-address-wrap');
+        const meetInp = document.getElementById('enroll-meet');
+        if (schedWrap) schedWrap.classList.toggle('hidden', isHome);
+        if (addrWrap) addrWrap.classList.toggle('hidden', !isHome);
+        if (meetInp && meetInp.parentElement) meetInp.parentElement.classList.toggle('hidden', isHome);
+        const boardWrap = document.getElementById('enroll-board-wrap');
+        if (boardWrap && enrollDivSel) boardWrap.classList.toggle('hidden', enrollDivSel.value !== 'school');
+      }
+      if (enrollModeSel) enrollModeSel.addEventListener('change', syncEnrollModeFields);
+      if (enrollDivSel) enrollDivSel.addEventListener('change', syncEnrollModeFields);
+      syncEnrollModeFields();
+
+      // Intercept Enroll Submit to include School Board + 2nd Phone + DOB + Home Address + clear schedule for Home Tuition
+      const origEnrollBtn = document.getElementById('btn-submit-enroll');
+      if (origEnrollBtn) {
+        const clonedEnroll = origEnrollBtn.cloneNode(true);
+        origEnrollBtn.parentNode.replaceChild(clonedEnroll, origEnrollBtn);
+        clonedEnroll.addEventListener('click', async () => {
+          const title = document.getElementById('enroll-title').value.trim();
+          const division = document.getElementById('enroll-division').value;
+          const mode = document.getElementById('enroll-mode').value;
+          const subject = document.getElementById('enroll-subject').value.trim();
+          const rawGrade = division === 'school'
+            ? document.getElementById('enroll-grade-select').value
+            : (document.getElementById('enroll-grade').value.trim() || division.toUpperCase());
+          const board = division === 'school' ? (document.getElementById('enroll-board')?.value || '') : '';
+          const grade = board ? `${rawGrade} (${board})` : rawGrade;
+          const teacher_id = document.getElementById('enroll-teacher').value;
+          const student_id = document.getElementById('enroll-student').value;
+          const monthly_target = Math.max(1, Number(document.getElementById('enroll-target').value) || 12);
+          const hourly_rate = Math.max(0, Number(document.getElementById('enroll-rate').value) || 500);
+          const parent_phone = document.getElementById('enroll-phone').value.trim();
+          const phone2 = (document.getElementById('enroll-phone2')?.value || '').trim();
+          const dob = (document.getElementById('enroll-dob')?.value || '').trim();
+          const address = mode === 'home' ? (document.getElementById('enroll-address')?.value || '').trim() : '';
+          const meet_url = mode === 'home' ? '' : document.getElementById('enroll-meet').value.trim();
+          // Online-only weekly timetable! Home Tuitions never store a timetable.
+          const schedule_text = mode === 'home' ? '' : document.getElementById('enroll-schedule').value.trim();
+          if (!title || !subject || !teacher_id) {
+            showToast('Please enter Student Name, Subject, and Teacher.', 'amber');
+            return;
+          }
+          const progress_note = serializeCourseMeta('', { phone2, dob, address });
+          clonedEnroll.disabled = true;
+          clonedEnroll.textContent = 'Saving...';
+          const payload = {
+            title, subject, grade, teacher_id, division,
+            class_type: mode === 'online_group' ? 'batch' : 'one_on_one',
+            delivery_mode: mode,
+            monthly_target, hourly_rate, parent_phone, meet_url, schedule_text, progress_note
+          };
+          let { data: created, error } = await sb.from('classes').insert(payload).select().single();
+          if (error && error.message && (error.message.includes('division') || error.message.includes('delivery_mode') || error.message.includes('schedule_text'))) {
+            delete payload.division; delete payload.delivery_mode; delete payload.schedule_text;
+            ({ data: created, error } = await sb.from('classes').insert(payload).select().single());
+          }
+          clonedEnroll.disabled = false;
+          clonedEnroll.textContent = 'Save Course';
+          if (error) { showToast('Save failed: ' + error.message, 'amber'); return; }
+          if (student_id && created) {
+            await sb.from('class_members').upsert({ class_id: created.id, student_id }, { onConflict: 'class_id,student_id' });
+          }
+          document.getElementById('modal-enroll').classList.add('hidden');
+          showToast('Course created!', 'green');
+          loadAllData();
+        });
+      }
+
+      // 7. Cascading Official Note / PDF (v24)
+      function populateAdminNoteCascade() {
+        const clsSel = document.getElementById('an-class-select');
+        const subSel = document.getElementById('an-subject-select');
+        const tgtSel = document.getElementById('an-target-select');
+        if (!clsSel || !subSel || !tgtSel) return;
+
+        const grades = [...new Set(app.classes.map(c => String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim()).filter(Boolean))].sort();
+        clsSel.innerHTML = `<option value="__ALL__">All Classes</option>` + grades.map(g => `<option value="${g}">${g}</option>`).join('');
+
+        function refreshSubjects() {
+          const gVal = clsSel.value;
+          const matching = app.classes.filter(c => gVal === '__ALL__' || String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim() === gVal);
+          const subs = [...new Set(matching.map(c => c.subject).filter(Boolean))].sort();
+          subSel.innerHTML = `<option value="__ALL__">All Subjects</option>` + subs.map(s => `<option value="${s}">${s}</option>`).join('');
+          refreshTargets();
+        }
+        function refreshTargets() {
+          const gVal = clsSel.value;
+          const sVal = subSel.value;
+          const matching = app.classes.filter(c => {
+            const baseG = String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+            return (gVal === '__ALL__' || baseG === gVal) && (sVal === '__ALL__' || c.subject === sVal);
+          });
+          tgtSel.innerHTML = `<option value="__MATCHING__">All Matching Students (${matching.length})</option>` +
+            matching.map(c => `<option value="${c.id}">${c.title} — ${c.subject} (${c.grade})</option>`).join('');
+        }
+        clsSel.onchange = refreshSubjects;
+        subSel.onchange = refreshTargets;
+        refreshSubjects();
+      }
+      const btnOpenAdminNote = document.getElementById('btn-open-admin-note');
+      if (btnOpenAdminNote) {
+        btnOpenAdminNote.addEventListener('click', () => setTimeout(populateAdminNoteCascade, 30));
+      }
+      const origAnSend = document.getElementById('btn-an-send');
+      if (origAnSend) {
+        const clonedAnSend = origAnSend.cloneNode(true);
+        origAnSend.parentNode.replaceChild(clonedAnSend, origAnSend);
+        clonedAnSend.addEventListener('click', async () => {
+          const clsSel = document.getElementById('an-class-select');
+          const subSel = document.getElementById('an-subject-select');
+          const tgtSel = document.getElementById('an-target-select');
+          const title = document.getElementById('an-title').value.trim();
+          const url = document.getElementById('an-url').value.trim();
+          const desc = document.getElementById('an-desc').value.trim();
+          if (!title || !url) { showToast('Please enter Title and Link.', 'amber'); return; }
+          let targets = [];
+          if (tgtSel.value === '__MATCHING__') {
+            const gVal = clsSel.value;
+            const sVal = subSel.value;
+            targets = app.classes.filter(c => {
+              const baseG = String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+              return (gVal === '__ALL__' || baseG === gVal) && (sVal === '__ALL__' || c.subject === sVal);
+            });
+          } else {
+            const one = app.classes.find(c => c.id === tgtSel.value);
+            if (one) targets = [one];
+          }
+          if (!targets.length) { showToast('No matching courses found.', 'amber'); return; }
+          clonedAnSend.disabled = true;
+          clonedAnSend.textContent = 'Sending...';
+          const rows = targets.map(c => ({
+            class_id: c.id, uploaded_by: app.user.id, kind: 'note', title, description: desc, external_url: url
+          }));
+          const { error } = await sb.from('attachments').insert(rows);
+          clonedAnSend.disabled = false;
+          clonedAnSend.textContent = 'Send to Selected Student(s)';
+          if (error) { showToast('Send failed: ' + error.message, 'amber'); return; }
+          document.getElementById('an-title').value = '';
+          document.getElementById('an-url').value = '';
+          document.getElementById('an-desc').value = '';
+          document.getElementById('modal-admin-note').classList.add('hidden');
+          showToast(`Official note sent to ${targets.length} course(s)!`, 'green');
+          loadAllData();
+        });
+      }
+
+      // 8. Google Calendar URL Builder (Online Classes Only)
+      function buildGCalUrl(cls) {
+        const title = `VidyaKalvi: ${cls.subject} (${cls.grade})`;
+        const details = `VidyaKalvi Academy Online Class\nSchedule: ${cls.schedule_text || 'Weekly'}\n${cls.meet_url ? 'Join Link: ' + cls.meet_url : ''}`;
+        const loc = cls.meet_url || 'Online';
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&details=${encodeURIComponent(details)}&location=${encodeURIComponent(loc)}&recur=RRULE:FREQ=WEEKLY`;
+      }
+
+      // 9. Helper: Is Today Birthday?
+      function isBirthdayToday(dobStr) {
+        if (!dobStr) return false;
+        const parts = String(dobStr).split('-');
+        if (parts.length < 3) return false;
+        const now = new Date();
+        return Number(parts[1]) === (now.getMonth() + 1) && Number(parts[2]) === now.getDate();
+      }
+
+      // 10. Helper: Net Makeup Due (holidays - makeup_done)
+      function getNetMakeupDue(classId) {
+        const leaves = app.sessions.filter(s => s.class_id === classId && s.session_kind === 'no_class').length;
+        const cleared = app.attachments.filter(a => a.class_id === classId && a.description === '__makeup_done__').length;
+        return Math.max(0, leaves - cleared);
+      }
+
+      // 11. Enhance renderSidebar (Home Tuition filter, hide timetable for Home Tuition, New Activity dot, Birthday cake)
+      const _origRenderSidebar = renderSidebar;
+      window.renderSidebar = function() {
+        const list = document.getElementById('contact-list');
+        const isStudent = app.profile.role === 'student';
+        document.getElementById('filter-chips').style.display = isStudent ? 'none' : 'flex';
+        const todayStr = new Date().toISOString().slice(0, 10);
+
+        const visible = app.classes.filter(c => {
+          const live = app.sessions.some(s => s.class_id === c.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+          if (!isStudent) {
+            if (app.filter === 'one_on_one' && c.class_type !== 'one_on_one') return false;
+            if (app.filter === 'batch' && c.class_type !== 'batch') return false;
+            if (app.filter === 'home' && c.delivery_mode !== 'home') return false;
+            if (app.filter === 'live' && !live) return false;
+          }
+          if (app.search.trim()) {
+            const q = app.search.toLowerCase();
+            return c.title.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q) || c.grade.toLowerCase().includes(q);
+          }
+          return true;
+        });
+
+        document.getElementById('sidebar-footer-count').textContent = `${visible.length} ${isStudent ? 'enrolled course(s)' : 'assigned chat(s)'}`;
+        if (!visible.length) {
+          list.innerHTML = `<div class="p-6 text-center text-xs text-gray-500">No classes found.</div>`;
+          return;
+        }
+
+        list.innerHTML = visible.map(c => {
+          const live = app.sessions.find(s => s.class_id === c.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+          const thisMonth = new Date().toISOString().slice(0, 7);
+          const doneCount = app.sessions.filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'flagged', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(thisMonth)).length;
+          const teacher = app.profilesById[c.teacher_id];
+          const isHome = c.delivery_mode === 'home';
+          const { meta } = parseCourseMeta(c);
+          const bday = isBirthdayToday(meta.dob);
+          const hasTodayActivity = app.attachments.some(a => a.class_id === c.id && String(a.created_at || '').startsWith(todayStr) && !String(a.description || '').startsWith('__sig__') && a.description !== '__meet_open__' && a.description !== '__feedback__');
+          const title = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (${c.subject})` : c.title;
+          const initials = title.replace(/[^a-zA-Z ]/g, '').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || 'VK';
+          const badge = isHome
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 bg-amber-50 text-amber-800 border border-amber-200">Home Tuition</span>`
+            : (c.delivery_mode === 'online_group' || c.class_type === 'batch'
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 bg-purple-50 text-purple-800 border border-purple-200">Online Group</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 bg-blue-50 text-blue-800 border border-blue-200">Online 1-on-1</span>`);
+          return `
+            <button type="button" data-cid="${c.id}" class="chat-row w-full text-left px-3.5 py-3 flex items-center gap-3 ${c.id === app.activeClassId ? 'bg-vk-soft' : 'hover:bg-vk-bg'}">
+              <div class="relative shrink-0">
+                <div class="w-10 h-10 rounded-full ${c.class_type === 'batch' ? 'bg-vk-plum text-white' : 'bg-vk-soft text-vk-plum border border-vk'} font-bold text-xs flex items-center justify-center">${initials}</div>
+                ${live ? '<span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5 live-dot"></span>' : (hasTodayActivity ? '<span class="w-2.5 h-2.5 rounded-full bg-vk-plum border-2 border-white absolute -top-0.5 -right-0.5" title="New activity today"></span>' : '')}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="font-semibold text-xs sm:text-sm text-vk-plum-deep truncate">${title}${bday ? ' 🎂' : ''}${meta.paused ? ' (Paused)' : ''}</span>
+                  ${badge}
+                </div>
+                <div class="text-[11px] text-vk-plum truncate">${c.grade} • ${c.subject}${(!isHome && c.schedule_text) ? ` • ${c.schedule_text}` : ''}</div>
+                <div class="text-[11px] ${live ? 'text-emerald-700 font-semibold' : 'text-gray-400'} truncate">${live ? 'Class Live Now' : `${doneCount}/${c.monthly_target} classes this month`}</div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('.chat-row').forEach(btn => {
+          btn.addEventListener('click', () => {
+            app.activeClassId = btn.dataset.cid;
+            app.infoDrawerOpen = false;
+            document.getElementById('sidebar-panel').classList.add('hidden', 'md:flex');
+            document.getElementById('detail-panel').classList.remove('hidden');
+            document.getElementById('detail-panel').classList.add('flex');
+            renderSidebar();
+            renderActiveClass();
+            lucide.createIcons();
+          });
+        });
+      };
+
+      // 12. Live Ticking Class Timer (00:32:15)
+      let liveTimerInterval = null;
+      function startLiveTimer(startIso) {
+        if (liveTimerInterval) clearInterval(liveTimerInterval);
+        if (!startIso) return;
+        const startMs = new Date(startIso).getTime();
+        function tick() {
+          const el = document.getElementById('vk-live-clock');
+          if (!el) return;
+          const sec = Math.max(0, Math.floor((Date.now() - startMs) / 1000));
+          const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+          const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          el.textContent = `${hh}:${mm}:${ss}`;
+          el.className = sec >= 1800
+            ? 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-600 text-white'
+            : 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-vk-plum text-white';
+        }
+        tick();
+        liveTimerInterval = setInterval(tick, 1000);
+      }
+
+      // 13. Enhance renderActiveClass:
+      // - Online-only Timetable & Add to Google Calendar & 1-Tap Join Class link (hidden for Home Tuition)
+      // - Live 30-min ticking clock
+      // - Hide flagged IDs/reasons from Parent Chat (v26)
+      // - Render Absent Today, Rescheduled, Makeup Cleared nicely; hide __feedback__ from chat
+      // - Auto-scroll chat feed to bottom
+      const _origRenderActiveClass = renderActiveClass;
+      window.renderActiveClass = function() {
+        _origRenderActiveClass();
+        const cls = app.classes.find(c => c.id === app.activeClassId);
+        if (!cls) return;
+        const isStudent = app.profile.role === 'student';
+        const isHome = cls.delivery_mode === 'home';
+        const makeupDue = getNetMakeupDue(cls.id);
+        const { meta } = parseCourseMeta(cls);
+
+        // Online-only subtitle (no schedule shown for Home Tuition)
+        let subParts = [cls.grade, cls.subject];
+        if (!isHome && cls.schedule_text) subParts.push(cls.schedule_text);
+        if (makeupDue > 0) subParts.push(`${makeupDue} Makeup Due`);
+        if (meta.examDate) {
+          const days = Math.ceil((new Date(meta.examDate) - new Date()) / 86400000);
+          if (days >= 0) subParts.push(`${meta.examName || 'Exam'} in ${days}d`);
+        }
+        document.getElementById('active-sub').textContent = subParts.join(' • ');
+
+        // 1-Tap Join Class button (Online only)
+        const meetBtn = document.getElementById('btn-meet-link');
+        if (meetBtn) {
+          meetBtn.classList.toggle('hidden', isHome || !cls.meet_url);
+          if (!isHome && cls.meet_url) {
+            meetBtn.innerHTML = `<i data-lucide="video" class="w-3.5 h-3.5"></i> <span>Join Class</span>`;
+            meetBtn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm';
+          }
+        }
+
+        // Add to Google Calendar (Online only)
+        const gcalBtn = document.getElementById('btn-add-gcal');
+        if (gcalBtn) {
+          gcalBtn.classList.toggle('hidden', isHome);
+          if (!isHome) gcalBtn.href = buildGCalUrl(cls);
+        }
+
+        // Parent Absent Today button
+        const absBtn = document.getElementById('btn-parent-absent-today');
+        if (absBtn) absBtn.classList.toggle('hidden', !isStudent);
+
+        // Live Ticking Clock in live-banner
+        const live = app.sessions.find(s => s.class_id === cls.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
+        if (live) {
+          const banner = document.getElementById('live-banner');
+          if (banner && !document.getElementById('vk-live-clock')) {
+            const inner = banner.querySelector('.flex.items-center.gap-2');
+            if (inner) {
+              const span = document.createElement('span');
+              span.id = 'vk-live-clock';
+              span.className = 'px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-vk-plum text-white';
+              span.textContent = '00:00:00';
+              inner.appendChild(span);
+            }
+          }
+          startLiveTimer(live.tutor_start || live.created_at);
+        } else if (liveTimerInterval) {
+          clearInterval(liveTimerInterval);
+          liveTimerInterval = null;
+        }
+
+        // Clean Timeline for Parents (v26: hide flagged cards/audit reasons) + v28 custom notices
+        const clsSessions = app.sessions.filter(s => s.class_id === cls.id && !['waiting_student', 'active', 'confirming'].includes(s.status));
+        const clsAtts = app.attachments.filter(a => a.class_id === cls.id);
+        const timeline = [
+          ...clsSessions.map(s => ({ ...s, _type: 'session', _ts: new Date(s.created_at).getTime() })),
+          ...clsAtts.map(a => ({ ...a, _type: 'att', _ts: new Date(a.created_at).getTime() }))
+        ].sort((a, b) => a._ts - b._ts);
+
+        const feed = document.getElementById('timeline-feed');
+        if (timeline.length) {
+          feed.innerHTML = timeline.map(item => {
+            if (item._type === 'session') {
+              if (item.session_kind === 'no_class' || item.session_kind === 'tutor_noshow') {
+                return `
+                  <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 max-w-lg mx-auto text-xs">
+                    <div class="font-bold text-amber-900">${item.session_kind === 'tutor_noshow' ? 'Tutor No-Show Reported to VidyaKalvi' : 'No Class — ' + item.topic}</div>
+                    <div class="text-[11px] text-amber-800">${fmtDate(item.created_at)}${item.makeup_date ? ' • Makeup: ' + item.makeup_date : ''}</div>
+                  </div>
+                `;
+              }
+              // v26: Parents see clean chat — never show flagged audit cards in parent chat
+              if (isStudent) return '';
+              const ok = item.status === 'verified';
+              const sigAtt = app.attachments.find(a => a.description === '__sig__' + item.id);
+              const tStart = item.tutor_start ? new Date(item.tutor_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+              const tEnd = item.tutor_end ? new Date(item.tutor_end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+              return `
+                <div class="bg-white border ${ok ? 'border-emerald-200' : 'border-amber-300'} rounded-2xl p-3.5 max-w-xl mx-auto shadow-sm">
+                  <div class="flex items-center justify-between text-[11px] mb-1">
+                    <span class="text-gray-500 font-semibold">${fmtDate(item.created_at)}${tStart && tEnd ? ` • ${tStart} – ${tEnd}` : ''}</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-semibold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${sigAtt ? '✓ Parent Signed' : item.status}</span>
+                  </div>
+                  <div class="text-xs sm:text-sm font-bold text-vk-plum-deep">${item.topic || 'Class Session'}</div>
+                  <div class="mt-2 flex flex-wrap gap-2 text-[11px]">
+                    <span class="bg-vk-bg px-2.5 py-1 rounded-full border border-vk">Tutor: <strong>${fmtDuration(item.tutor_sec)}</strong></span>
+                    <span class="bg-vk-bg px-2.5 py-1 rounded-full border border-vk">Student: <strong>${fmtDuration(item.student_sec)}</strong></span>
+                  </div>
+                  ${sigAtt && sigAtt.external_url ? `
+                    <div class="mt-2.5 p-2 rounded-xl bg-vk-bg border border-vk flex items-center justify-between gap-3">
+                      <div>
+                        <div class="text-[10px] font-bold text-emerald-700 uppercase">Parent Signature Verified</div>
+                        <div class="text-[11px] text-gray-500">${sigAtt.title || ''}</div>
+                      </div>
+                      <img src="${sigAtt.external_url}" alt="Parent Signature" class="h-12 max-w-[140px] object-contain bg-white rounded-lg border border-pink-100 px-1.5 py-0.5" />
+                    </div>
+                  ` : ''}
+                  ${item.flag_reason ? `<div class="mt-1.5 text-[11px] text-amber-700">${item.flag_reason}</div>` : ''}
+                </div>
+              `;
+            }
+            const desc = String(item.description || '');
+            if (desc.startsWith('__sig__') || desc === '__meet_open__' || desc === '__feedback__') return '';
+            if (desc === '__absent__') {
+              return `
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 max-w-lg mx-auto text-xs">
+                  <div class="font-bold text-amber-900">Student Absent Today</div>
+                  <div class="text-[11px] text-amber-800">${item.title} • ${fmtDate(item.created_at)}</div>
+                </div>
+              `;
+            }
+            if (desc === '__reschedule__') {
+              return `
+                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 max-w-lg mx-auto text-xs">
+                  <div class="font-bold text-blue-900">Class Rescheduled (No Makeup Penalty)</div>
+                  <div class="text-[11px] text-blue-800">${item.title} • ${fmtDate(item.created_at)}</div>
+                </div>
+              `;
+            }
+            if (desc === '__makeup_done__') {
+              return `
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 max-w-lg mx-auto text-xs">
+                  <div class="font-bold text-emerald-900">✓ Makeup Class Credit Cleared</div>
+                  <div class="text-[11px] text-emerald-800">${item.title} • ${fmtDate(item.created_at)}</div>
+                </div>
+              `;
+            }
+            if (desc === '__msg__') {
+              if ((Date.now() - new Date(item.created_at).getTime()) > 30 * 86400000) return '';
+              const sender = app.profilesById[item.uploaded_by];
+              const isMine = item.uploaded_by === app.user?.id;
+              return `
+                <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-xs sm:max-w-md rounded-2xl px-3.5 py-2.5 text-xs shadow-sm ${isMine ? 'bg-vk-plum text-white' : 'bg-white border border-vk text-vk-plum-deep'}">
+                    <div class="text-[10px] ${isMine ? 'text-pink-200' : 'text-vk-plum'} font-semibold mb-0.5">${sender ? sender.full_name : 'Message'} • ${fmtDate(item.created_at)}</div>
+                    <div>${item.title}</div>
+                  </div>
+                </div>
+              `;
+            }
+            if (item.kind === 'note') {
+              return `
+                <div class="flex justify-end">
+                  <div class="bg-vk-plum text-white rounded-2xl rounded-tr-sm p-3.5 max-w-md shadow-sm text-xs space-y-1">
+                    <div class="text-[10px] text-pink-200 uppercase font-semibold">${(app.profilesById[item.uploaded_by]?.role === 'admin') ? 'VidyaKalvi Academy Note • Official' : 'Teacher Note • Permanent'} • ${fmtDate(item.created_at)}</div>
+                    <div class="font-bold">${item.title}</div>
+                    ${item.description ? `<div class="text-pink-100">${item.description}</div>` : ''}
+                    <div class="pt-1.5">
+                      ${item.external_url
+                        ? `<a href="${item.external_url}" target="_blank" rel="noopener noreferrer" class="inline-block px-3 py-1 rounded-full bg-white text-vk-plum font-semibold text-[11px]">Open Link</a>`
+                        : `<button type="button" data-open-storage="teacher_notes" data-path="${item.storage_path}" class="px-3 py-1 rounded-full bg-white text-vk-plum font-semibold text-[11px]">Open File</button>`
+                      }
+                    </div>
+                  </div>
+                </div>
+              `;
+            }
+            if (item.deleted_at) {
+              return `
+                <div class="flex justify-start">
+                  <div class="bg-white/80 border border-dashed border-vk rounded-2xl px-3.5 py-2.5 max-w-md text-xs text-gray-500">
+                    <div class="font-semibold">${item.title}</div>
+                    <div class="text-[11px] italic">Auto-cleaned after 7 days to keep app fast.</div>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="flex justify-start">
+                <div class="bg-white border border-vk rounded-2xl rounded-tl-sm p-3.5 max-w-md shadow-sm text-xs space-y-1.5">
+                  <div class="text-[10px] text-vk-plum uppercase font-semibold">Homework Photo • ${fmtDate(item.created_at)}</div>
+                  <div class="font-bold text-vk-plum-deep">${item.title}</div>
+                  ${item.storage_path ? `<button type="button" data-open-storage="homework_photos" data-path="${item.storage_path}" class="px-3 py-1 rounded-full bg-vk-soft text-vk-plum-deep font-semibold text-[11px] border border-vk">View Photo</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('') || `<div class="text-center py-10 text-xs text-gray-400">No messages or notes yet.</div>`;
+
+          // Re-bind storage open buttons
+          feed.querySelectorAll('[data-open-storage]').forEach(btn => {
+            btn.addEventListener('click', async () => {
+              const { data, error } = await sb.storage.from(btn.dataset.openStorage).createSignedUrl(btn.dataset.path, 300);
+              if (error || !data) { showToast('Could not open file.', 'amber'); return; }
+              window.open(data.signedUrl, '_blank', 'noopener,noreferrer');
+            });
+          });
+        }
+
+        // Auto-scroll chat to latest message
+        if (feed) {
+          requestAnimationFrame(() => { feed.scrollTop = feed.scrollHeight; });
+        }
+      };
+
+      // Parent "Absent Today" handler
+      const btnParentAbsent = document.getElementById('btn-parent-absent-today');
+      if (btnParentAbsent) {
+        btnParentAbsent.addEventListener('click', async () => {
+          const cls = app.classes.find(c => c.id === app.activeClassId);
+          if (!cls) return;
+          const reason = prompt('Optional reason (e.g., Fever, School event, Family function):', 'Sick / Not well');
+          if (reason === null) return;
+          const { error } = await sb.from('attachments').insert({
+            class_id: cls.id, uploaded_by: app.user.id, kind: 'note',
+            title: reason.trim() || 'Student absent today', description: '__absent__'
+          });
+          if (error) { showToast('Could not send notice: ' + error.message, 'amber'); return; }
+          showToast('Absent notice sent to tutor!', 'green');
+          const teacher = app.profilesById[cls.teacher_id];
+          if (teacher && teacher.phone && confirm('Also alert tutor on WhatsApp right now?')) {
+            const msg = `Hi ${teacher.full_name}, ${cls.title} will be absent for today's ${cls.subject} class (${reason.trim() || 'Leave'}).`;
+            window.open(`https://wa.me/${cleanPhone(teacher.phone)}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+          }
+          loadAllData();
+        });
+      }
+
+      // 1-Tap "Rescheduled" Notice handler
+      const btnResched = document.getElementById('btn-reschedule-notice');
+      if (btnResched) {
+        btnResched.addEventListener('click', async () => {
+          const cls = app.classes.find(c => c.id === app.activeClassId);
+          if (!cls) return;
+          const newSlot = prompt('New date & time for this rescheduled class (e.g., Thu 6:30 PM):');
+          if (!newSlot || !newSlot.trim()) return;
+          const { error } = await sb.from('attachments').insert({
+            class_id: cls.id, uploaded_by: app.user.id, kind: 'note',
+            title: 'Rescheduled to: ' + newSlot.trim(), description: '__reschedule__'
+          });
+          if (error) { showToast('Could not log reschedule: ' + error.message, 'amber'); return; }
+          showToast('Reschedule logged (no makeup penalty)!', 'green');
+          loadAllData();
+        });
+      }
+
+      // 14. Rich Course Profile Drawer (renderInfoDrawer):
+      // - Online-only Tutor Self-Editable Timetable (hidden for Home Tuition)
+      // - Home Tuition Address / Maps Pin (for Home Tuition)
+      // - Clean Class Timings list for Parents (v26: zero flag badges!)
+      // - Shared Lesson Remarks
+      // - Make-Up Credit Clear button
+      // - Upcoming School Exam Date & Countdown
+      // - Syllabus / Chapters Completed Tracker
+      // - Past Quiz Scores in Profile
+      // - Birthday Banner + 1-Tap WhatsApp Wish
+      // - Private Parent Feedback (Admin Only) + 1-Tap Refer a Friend (Parent Portal)
+      window.renderInfoDrawer = function(cls) {
+        const drawer = document.getElementById('info-drawer');
+        drawer.classList.toggle('hidden', !app.infoDrawerOpen);
+        if (!app.infoDrawerOpen || !cls) return;
+        const isStudent = app.profile.role === 'student';
+        const isHome = cls.delivery_mode === 'home';
+        const { note, meta } = parseCourseMeta(cls);
+        const done = app.sessions.filter(s => s.class_id === cls.id && s.session_kind === 'class' && ['verified', 'flagged', 'auto_closed'].includes(s.status));
+        const makeupDue = getNetMakeupDue(cls.id);
+        const chapters = Array.isArray(meta.chapters) ? meta.chapters : [];
+        const completedChapters = chapters.filter(ch => ch.done).length;
+        const bday = isBirthdayToday(meta.dob);
+        const studentMembers = app.classMembers.filter(m => m.class_id === cls.id).map(m => m.student_id);
+        const quizAttempts = (app.quizAttempts || []).filter(a => studentMembers.includes(a.student_id) || (isStudent && a.student_id === app.user?.id));
+
+        let examCountdownHtml = '';
+        if (meta.examDate) {
+          const days = Math.ceil((new Date(meta.examDate) - new Date()) / 86400000);
+          examCountdownHtml = `<div class="text-xs font-bold text-vk-plum">${meta.examName || 'Upcoming Exam'} • ${days >= 0 ? `in ${days} day(s)` : 'Completed'} (${meta.examDate})</div>`;
+        }
+
+        const timingsHtml = done.slice().reverse().slice(0, 20).map(s => {
+          const t1 = s.tutor_start ? new Date(s.tutor_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          const t2 = s.tutor_end ? new Date(s.tutor_end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="py-1.5 border-b border-pink-50 last:border-0 text-[11px]">
+              <div class="flex items-center justify-between font-semibold text-vk-plum-deep">
+                <span>${fmtDate(s.created_at)}${t1 && t2 ? ` • ${t1}–${t2}` : ''}</span>
+                <span class="text-emerald-700">${fmtDuration(s.tutor_sec)}</span>
+              </div>
+              <div class="text-gray-600">${s.topic || 'Class Session'}</div>
+            </div>
+          `;
+        }).join('') || `<div class="text-[11px] text-gray-400">No completed classes yet.</div>`;
+
+        const quizHistoryHtml = quizAttempts.slice().reverse().slice(0, 10).map(a => {
+          const qz = (app.quizzes || []).find(q => q.id === a.quiz_id);
+          return `<div class="flex items-center justify-between py-1 border-b border-pink-50 last:border-0 text-[11px]">
+            <span class="truncate font-semibold text-vk-plum-deep">${qz ? `${qz.subject} — ${qz.unit}` : 'Unit Quiz'}</span>
+            <span class="px-2 py-0.5 rounded-full bg-vk-soft text-vk-plum font-bold shrink-0">${a.score}/${a.total}</span>
+          </div>`;
+        }).join('') || `<div class="text-[11px] text-gray-400">No quizzes attempted yet.</div>`;
+
+        document.getElementById('info-drawer-body').innerHTML = `
+          <div class="text-center pb-3 border-b border-vk space-y-1">
+            <div class="font-bold text-sm text-vk-plum-deep">${cls.title}${bday ? ' 🎂' : ''}</div>
+            <div class="text-xs text-gray-500">${cls.grade} • ${cls.subject}</div>
+            <div class="text-xs font-semibold text-vk-plum">${done.length} / ${cls.monthly_target} Classes • ${makeupDue} Makeup Due</div>
+            ${bday && !isStudent && cls.parent_phone ? `
+              <a href="https://wa.me/${cleanPhone(cls.parent_phone)}?text=${encodeURIComponent(`Happy Birthday to ${cls.title}! Wishing a wonderful year ahead — VidyaKalvi Academy 🎂`)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 mt-1 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold">
+                🎂 Send Birthday Wish on WhatsApp
+              </a>
+            ` : ''}
+          </div>
+
+          ${!isHome ? `
+          <div class="bg-vk-bg border border-vk rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-vk-plum-deep">Weekly Timetable (Online)</div>
+              <a href="${buildGCalUrl(cls)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-blue-700 underline">Add to Calendar</a>
+            </div>
+            ${isStudent
+              ? `<p class="text-xs text-gray-700">${cls.schedule_text || 'Tutor has not set weekly timing yet.'}</p>`
+              : `<div class="flex gap-1.5">
+                  <input id="drawer-schedule-inp" type="text" value="${(cls.schedule_text || '').replace(/"/g, '&quot;')}" placeholder="e.g., Mon/Wed/Fri 6:00 PM" class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-vk rounded-lg" />
+                  <button id="btn-save-schedule" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-plum text-white shrink-0">Save</button>
+                </div>`
+            }
+          </div>` : `
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-amber-900">Home Tuition Location</div>
+            ${meta.address
+              ? (/^https?:\/\//i.test(meta.address)
+                ? `<a href="${meta.address}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 underline">Open Google Maps Pin</a>`
+                : `<p class="text-xs text-amber-900">${meta.address}</p>`)
+              : `<p class="text-[11px] text-amber-800">No address / Maps pin saved yet.</p>`
+            }
+          </div>`}
+
+          ${!isStudent && makeupDue > 0 ? `
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-emerald-900">${makeupDue} Make-Up Credit(s) Pending</div>
+            <button id="btn-clear-makeup" type="button" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-bold shrink-0">Mark 1 Done</button>
+          </div>` : ''}
+
+          <div class="bg-vk-bg border border-vk rounded-xl p-3 space-y-2">
+            <div class="text-xs font-bold text-vk-plum-deep">Upcoming School Exam</div>
+            ${examCountdownHtml || '<div class="text-[11px] text-gray-400">No exam date set yet.</div>'}
+            ${!isStudent ? `
+              <div class="grid grid-cols-2 gap-1.5 pt-1">
+                <input id="drawer-exam-name" type="text" value="${(meta.examName || '').replace(/"/g, '&quot;')}" placeholder="Exam (e.g. Mid-Term)" class="px-2 py-1 text-[11px] bg-white border border-vk rounded-lg" />
+                <input id="drawer-exam-date" type="date" value="${meta.examDate || ''}" class="px-2 py-1 text-[11px] bg-white border border-vk rounded-lg" />
+              </div>
+              <button id="btn-save-exam" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-plum text-white">Save Exam Date</button>
+            ` : ''}
+          </div>
+
+          <div class="bg-vk-bg border border-vk rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-vk-plum-deep">Syllabus / Chapters Completed</div>
+              <span class="text-[11px] font-semibold text-vk-plum">${completedChapters}/${chapters.length}</span>
+            </div>
+            <div class="space-y-1 max-h-36 overflow-y-auto scrollbar-thin">
+              ${chapters.map((ch, idx) => `
+                <label class="flex items-center gap-2 text-xs ${ch.done ? 'line-through text-gray-400' : 'text-vk-plum-deep'}">
+                  <input type="checkbox" data-ch-idx="${idx}" ${ch.done ? 'checked' : ''} ${isStudent ? 'disabled' : ''} class="accent-pink-800" />
+                  <span class="flex-1 truncate">${ch.name}</span>
+                </label>
+              `).join('') || '<div class="text-[11px] text-gray-400">No chapters added yet.</div>'}
+            </div>
+            ${!isStudent ? `
+              <div class="flex gap-1.5 pt-1">
+                <input id="drawer-new-ch" type="text" placeholder="Add chapter (e.g., Ch 1: Real Numbers)" class="flex-1 px-2.5 py-1 text-[11px] bg-white border border-vk rounded-lg" />
+                <button id="btn-add-ch" type="button" class="px-2.5 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold">Add</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bg-vk-bg border border-vk rounded-xl p-3 space-y-2">
+            <div class="text-xs font-bold text-vk-plum-deep">Shared Lesson Remarks &amp; Progress</div>
+            ${isStudent
+              ? `<p class="text-xs text-gray-700">${note || 'No remarks yet.'}</p>`
+              : `<textarea id="drawer-prog" rows="3" class="w-full p-2 text-xs bg-white border border-vk rounded-lg">${note}</textarea>
+                 <button id="btn-save-prog" type="button" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-vk-plum text-white">Save Remarks</button>`
+            }
+          </div>
+
+          <div class="bg-white border border-vk rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-vk-plum-deep">Class Timings (${done.length})</div>
+            <div class="max-h-44 overflow-y-auto scrollbar-thin">${timingsHtml}</div>
+          </div>
+
+          <div class="bg-white border border-vk rounded-xl p-3 space-y-1.5">
+            <div class="text-xs font-bold text-vk-plum-deep">Past Unit Quiz Scores</div>
+            <div class="max-h-36 overflow-y-auto scrollbar-thin">${quizHistoryHtml}</div>
+          </div>
+
+          ${isStudent ? `
+          <div class="space-y-2 pt-1">
+            <button id="btn-open-parent-feedback" type="button" class="w-full py-2 rounded-full border border-vk bg-vk-soft text-vk-plum-deep text-xs font-semibold hover:bg-pink-100">
+              Share Private Feedback with VidyaKalvi
+            </button>
+            <a href="https://wa.me/?text=${encodeURIComponent('Hi! We have been taking classes with VidyaKalvi Academy (From Dizee Doodle) and really like their tutors and transparent tracking. You can reach them on WhatsApp at +91 93606 78227 or visit https://vidyakalvi.netlify.app')}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+              Refer a Friend on WhatsApp
+            </a>
+          </div>` : ''}
+        `;
+
+        // Bind drawer controls
+        const saveSched = document.getElementById('btn-save-schedule');
+        if (saveSched) {
+          saveSched.addEventListener('click', async () => {
+            const val = document.getElementById('drawer-schedule-inp').value.trim();
+            const { error } = await sb.from('classes').update({ schedule_text: val }).eq('id', cls.id);
+            if (error) { showToast('Could not update timetable: ' + error.message, 'amber'); return; }
+            showToast('Weekly timetable updated!', 'green');
+            loadAllData();
+          });
+        }
+        const clearMk = document.getElementById('btn-clear-makeup');
+        if (clearMk) {
+          clearMk.addEventListener('click', async () => {
+            const { error } = await sb.from('attachments').insert({
+              class_id: cls.id, uploaded_by: app.user.id, kind: 'note',
+              title: 'Makeup class completed', description: '__makeup_done__'
+            });
+            if (error) { showToast('Failed: ' + error.message, 'amber'); return; }
+            showToast('1 Make-Up credit cleared!', 'green');
+            loadAllData();
+          });
+        }
+        const saveExam = document.getElementById('btn-save-exam');
+        if (saveExam) {
+          saveExam.addEventListener('click', async () => {
+            meta.examName = document.getElementById('drawer-exam-name').value.trim();
+            meta.examDate = document.getElementById('drawer-exam-date').value;
+            const { error } = await sb.from('classes').update({ progress_note: serializeCourseMeta(note, meta) }).eq('id', cls.id);
+            if (error) { showToast('Could not save exam: ' + error.message, 'amber'); return; }
+            showToast('Exam date saved!', 'green');
+            loadAllData();
+          });
+        }
+        const addCh = document.getElementById('btn-add-ch');
+        if (addCh) {
+          addCh.addEventListener('click', async () => {
+            const name = document.getElementById('drawer-new-ch').value.trim();
+            if (!name) return;
+            meta.chapters = [...chapters, { name, done: false }];
+            const { error } = await sb.from('classes').update({ progress_note: serializeCourseMeta(note, meta) }).eq('id', cls.id);
+            if (error) { showToast('Could not add chapter: ' + error.message, 'amber'); return; }
+            loadAllData();
+          });
+        }
+        document.querySelectorAll('[data-ch-idx]').forEach(cb => {
+          cb.addEventListener('change', async () => {
+            const idx = Number(cb.dataset.chIdx);
+            const next = chapters.map((c, i) => i === idx ? { ...c, done: cb.checked } : c);
+            meta.chapters = next;
+            await sb.from('classes').update({ progress_note: serializeCourseMeta(note, meta) }).eq('id', cls.id);
+            loadAllData();
+          });
+        });
+        const saveBtn = document.getElementById('btn-save-prog');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', async () => {
+            const nextNote = document.getElementById('drawer-prog').value.trim();
+            const { error } = await sb.from('classes').update({ progress_note: serializeCourseMeta(nextNote, meta) }).eq('id', cls.id);
+            if (error) { showToast('Could not save remarks: ' + error.message, 'amber'); return; }
+            showToast('Lesson remarks saved!', 'green');
+            loadAllData();
+          });
+        }
+        const openFb = document.getElementById('btn-open-parent-feedback');
+        if (openFb) {
+          openFb.addEventListener('click', () => {
+            document.getElementById('pf-text').value = '';
+            document.getElementById('modal-parent-feedback').classList.remove('hidden');
+          });
+        }
+      };
+
+      // Submit Private Parent Feedback
+      const btnSubmitFb = document.getElementById('btn-submit-parent-feedback');
+      if (btnSubmitFb) {
+        btnSubmitFb.addEventListener('click', async () => {
+          const cls = app.classes.find(c => c.id === app.activeClassId);
+          const txt = document.getElementById('pf-text').value.trim();
+          if (!cls || !txt) { showToast('Please enter your feedback first.', 'amber'); return; }
+          const { error } = await sb.from('attachments').insert({
+            class_id: cls.id, uploaded_by: app.user.id, kind: 'note',
+            title: txt, description: '__feedback__'
+          });
+          if (error) { showToast('Send failed: ' + error.message, 'amber'); return; }
+          document.getElementById('modal-parent-feedback').classList.add('hidden');
+          showToast('Thank you! Your private feedback was sent to VidyaKalvi Admin.', 'green');
+          loadAllData();
+        });
+      }
+
+      // 15. Admin Chat View Modal helper
+      window.openAdminChatModal = function(classId) {
+        const cls = app.classes.find(c => c.id === classId);
+        if (!cls) return;
+        const teacher = app.profilesById[cls.teacher_id];
+        document.getElementById('admin-chat-title').textContent = `${cls.title} — ${cls.subject} (${cls.grade})`;
+        document.getElementById('admin-chat-sub').textContent = `Tutor: ${teacher ? teacher.full_name : '—'}${cls.delivery_mode !== 'home' && cls.schedule_text ? ' • ' + cls.schedule_text : ''}`;
+        const items = app.attachments
+          .filter(a => a.class_id === classId && !String(a.description || '').startsWith('__sig__') && a.description !== '__meet_open__')
+          .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        const body = document.getElementById('admin-chat-body');
+        body.innerHTML = items.length ? items.map(a => {
+          const sender = app.profilesById[a.uploaded_by];
+          const tag = a.description === '__msg__' ? 'Chat' : a.description === '__absent__' ? 'Absent Notice' : a.description === '__reschedule__' ? 'Rescheduled' : a.description === '__feedback__' ? 'Private Feedback' : 'Note / File';
+          return `
+            <div class="bg-white border border-vk rounded-xl p-2.5 space-y-0.5">
+              <div class="flex items-center justify-between text-[10px] text-vk-plum font-semibold">
+                <span>${sender ? sender.full_name : 'User'} • ${tag}</span>
+                <span class="text-gray-400">${fmtDate(a.created_at)}</span>
+              </div>
+              <div class="font-semibold text-vk-plum-deep">${a.title || ''}</div>
+              ${a.external_url ? `<a href="${a.external_url}" target="_blank" rel="noopener noreferrer" class="text-[11px] text-blue-700 underline">Open Link</a>` : ''}
+            </div>
+          `;
+        }).join('') : `<div class="text-center py-8 text-gray-400">No chat messages or notes yet.</div>`;
+        document.getElementById('modal-admin-chat').classList.remove('hidden');
+        lucide.createIcons();
+      };
+
+      // 16. Enhance renderAdmin:
+      // - Month Switcher support for KPIs & Tutor Summary
+      // - Private Parent Feedback Inbox
+      // - Tutor Summary — Classes & Hours per Student (v25)
+      // - Master Session Log Subject Labels (`Student — Subject`) (v25)
+      // - Admin Course Rows: Board dropdown (v27), Pause/Resume toggle, Admin Chat View button, Call/WA/Onboarding buttons, Online-only view-only timetable
+      const _origRenderAdmin = renderAdmin;
+      window.renderAdmin = function() {
+        _origRenderAdmin();
+        const selMonth = getSelectedAdminMonth();
+
+        // Update KPIs to reflect selected month
+        const monthVerified = app.sessions.filter(s => s.status === 'verified' && String(s.created_at || '').startsWith(selMonth));
+        const monthFlagged = app.sessions.filter(s => ['flagged', 'auto_closed', 'tutor_noshow'].includes(s.status) && String(s.created_at || '').startsWith(selMonth));
+        const monthHrs = (monthVerified.reduce((a, s) => a + (s.tutor_sec || 0), 0) / 3600).toFixed(1);
+        const kpiCards = document.querySelectorAll('#admin-kpis > div');
+        if (kpiCards.length >= 2) {
+          const hrsEl = kpiCards[0].querySelector('.text-xl');
+          if (hrsEl) hrsEl.textContent = `${monthHrs} hrs`;
+          const lblEl = kpiCards[0].querySelector('.text-\\[11px\\]');
+          if (lblEl) lblEl.textContent = `Verified Hours (${selMonth})`;
+        }
+
+        // Private Parent Feedback Inbox
+        const feedbacks = app.attachments.filter(a => a.description === '__feedback__').slice().reverse();
+        const fbBox = document.getElementById('admin-parent-feedback-box');
+        const fbList = document.getElementById('admin-feedback-list');
+        const fbCnt = document.getElementById('admin-feedback-count');
+        if (fbBox && fbList) {
+          fbBox.classList.toggle('hidden', feedbacks.length === 0);
+          if (fbCnt) fbCnt.textContent = String(feedbacks.length);
+          fbList.innerHTML = feedbacks.map(f => {
+            const cls = app.classes.find(c => c.id === f.class_id);
+            const sender = app.profilesById[f.uploaded_by];
+            return `
+              <div class="px-4 py-2.5 text-xs space-y-0.5">
+                <div class="flex items-center justify-between text-[11px] text-vk-plum font-semibold">
+                  <span>${sender ? sender.full_name : 'Parent'} • ${cls ? `${cls.title} (${cls.subject})` : ''}</span>
+                  <span class="text-gray-400">${fmtDate(f.created_at)}</span>
+                </div>
+                <div class="text-vk-plum-deep">${f.title}</div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Tutor Summary — Classes & Hours per Student (v25)
+        const tsEl = document.getElementById('admin-tutor-summary-list');
+        if (tsEl) {
+          const tutors = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
+          const blocks = tutors.map(t => {
+            const tClasses = app.classes.filter(c => c.teacher_id === t.id);
+            if (!tClasses.length) return '';
+            const rows = tClasses.map(c => {
+              const allDone = app.sessions.filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status));
+              const moDone = allDone.filter(s => String(s.created_at || '').startsWith(selMonth));
+              const moHrs = (moDone.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0)).toFixed(1);
+              const allHrs = (allDone.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0)).toFixed(1);
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs py-1.5 border-t border-pink-50">
+                  <div class="min-w-0">
+                    <span class="font-semibold text-vk-plum-deep">${c.title}</span>
+                    <span class="text-vk-plum"> — ${c.subject}</span>
+                    <span class="text-[11px] text-gray-500"> (${c.grade})</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-[11px] shrink-0">
+                    <span class="px-2 py-0.5 rounded-full bg-vk-soft text-vk-plum font-semibold">${selMonth}: ${moDone.length} cls • ${moHrs} hrs</span>
+                    <span class="px-2 py-0.5 rounded-full bg-vk-bg border border-vk text-gray-600">All: ${allDone.length} cls • ${allHrs} hrs</span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+            return `
+              <div class="px-4 py-3 space-y-1">
+                <div class="font-bold text-xs text-vk-plum-deep flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-vk-plum"></span> ${t.full_name}
+                </div>
+                ${rows}
+              </div>
+            `;
+          }).filter(Boolean).join('');
+          tsEl.innerHTML = blocks || `<div class="p-4 text-center text-xs text-gray-400">No tutors assigned yet.</div>`;
+        }
+
+        // Master Session Log: Add Subject label (`Student — Subject`) to every row (v25)
+        document.querySelectorAll('#admin-sessions-tbody tr').forEach((tr, idx) => {
+          const s = app.sessions.slice().reverse()[idx];
+          if (!s) return;
+          const cls = app.classes.find(c => c.id === s.class_id);
+          const titleDiv = tr.querySelector('td:first-child .font-semibold');
+          if (titleDiv && cls && !titleDiv.textContent.includes('—')) {
+            titleDiv.textContent = `${cls.title} — ${cls.subject}`;
+          }
+        });
+
+        // Enhance each expanded course row in Admin with: Board dropdown (v27), Pause/Resume, View Chat, Call/WA/Onboarding
+        document.querySelectorAll('[data-edit-mode]').forEach(modeSel => {
+          const cid = modeSel.dataset.editMode;
+          const cls = app.classes.find(c => c.id === cid);
+          if (!cls) return;
+          const rowControls = modeSel.parentElement;
+          if (!rowControls || rowControls.dataset.v28Enhanced === '1') return;
+          rowControls.dataset.v28Enhanced = '1';
+          const { note, meta } = parseCourseMeta(cls);
+          const curBoard = extractBoardFromGrade(cls.grade);
+
+          // School Board dropdown (v27)
+          const boardSel = document.createElement('select');
+          boardSel.className = 'px-2.5 py-1 rounded-full border border-vk bg-vk-bg text-xs font-semibold';
+          boardSel.innerHTML = ['','CBSE','State Board (TN / Samacheer)','ICSE','IGCSE','IB','Other']
+            .map(b => `<option value="${b}" ${curBoard === b ? 'selected' : ''}>${b || 'Board...'}</option>`).join('');
+          boardSel.addEventListener('change', async () => {
+            const nextGrade = setBoardInGrade(cls.grade, boardSel.value);
+            const { error } = await sb.from('classes').update({ grade: nextGrade }).eq('id', cls.id);
+            if (error) { showToast('Board update failed: ' + error.message, 'amber'); return; }
+            showToast('School Board updated!', 'green');
+            loadAllData();
+          });
+          rowControls.appendChild(boardSel);
+
+          // View Chat button (Admin Safeguarding)
+          const chatBtn = document.createElement('button');
+          chatBtn.type = 'button';
+          chatBtn.className = 'px-2.5 py-1 rounded-full bg-vk-soft border border-vk text-vk-plum-deep text-[11px] font-semibold hover:bg-pink-100';
+          chatBtn.textContent = 'View Chat';
+          chatBtn.addEventListener('click', () => openAdminChatModal(cls.id));
+          rowControls.appendChild(chatBtn);
+
+          // Pause / Resume button
+          const pauseBtn = document.createElement('button');
+          pauseBtn.type = 'button';
+          pauseBtn.className = meta.paused
+            ? 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold'
+            : 'px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold';
+          pauseBtn.textContent = meta.paused ? 'Resume' : 'Pause';
+          pauseBtn.addEventListener('click', async () => {
+            meta.paused = !meta.paused;
+            const { error } = await sb.from('classes').update({ progress_note: serializeCourseMeta(note, meta) }).eq('id', cls.id);
+            if (error) { showToast('Update failed: ' + error.message, 'amber'); return; }
+            showToast(meta.paused ? 'Student paused (hidden from Pending Dues).' : 'Student resumed!', 'green');
+            loadAllData();
+          });
+          rowControls.appendChild(pauseBtn);
+
+          // Call / WhatsApp / Onboarding Guide buttons
+          if (cls.parent_phone) {
+            const callA = document.createElement('a');
+            callA.href = `tel:${cls.parent_phone}`;
+            callA.className = 'px-2.5 py-1 rounded-full bg-white border border-vk text-vk-plum-deep text-[11px] font-semibold';
+            callA.textContent = 'Call';
+            rowControls.appendChild(callA);
+
+            const onboardA = document.createElement('a');
+            const inviteUrl = `${window.location.origin}${window.location.pathname}?invite=student`;
+            const onboardMsg = `Welcome to VidyaKalvi Academy (From Dizee Doodle)! 🎓\n\nHere is your 3-step setup for ${cls.title}'s ${cls.subject} class:\n1. Open: ${inviteUrl}\n2. Sign up with your email & phone number.\n3. Tap "Install App" at the top to add VidyaKalvi to your home screen.\n\nNeed help? Reply right here on WhatsApp (+91 93606 78227).`;
+            onboardA.href = `https://wa.me/${cleanPhone(cls.parent_phone)}?text=${encodeURIComponent(onboardMsg)}`;
+            onboardA.target = '_blank';
+            onboardA.rel = 'noopener noreferrer';
+            onboardA.className = 'px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold';
+            onboardA.textContent = 'WA Onboard';
+            rowControls.appendChild(onboardA);
+          }
+
+          // Show Online-only view-only timetable badge for Admin (never shown for Home Tuition)
+          if (cls.delivery_mode !== 'home' && cls.schedule_text) {
+            const ttSpan = document.createElement('span');
+            ttSpan.className = 'px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-semibold';
+            ttSpan.textContent = `Timetable: ${cls.schedule_text}`;
+            rowControls.appendChild(ttSpan);
+          }
+        });
+      };
+
+      // 17. Enhance renderAdminFeePaid:
+      // - Selected Month Switcher support
+      // - Net Academy Profit Snapshot (Total Collected - Tutor Payouts = Net Margin)
+      // - 1-Tap Tutor Payout Slip (WhatsApp) per tutor with per-student hours breakdown
+      const _prevRenderAdminFeePaid = renderAdminFeePaid;
+      window.renderAdminFeePaid = function() {
+        _prevRenderAdminFeePaid();
+        const selMonth = getSelectedAdminMonth();
+        const tutors = Object.values(app.profilesById).filter(p => p.role === 'teacher' || p.role === 'admin');
+        const savedRates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+        const el = document.getElementById('admin-tutor-payouts');
+        let totalPayouts = 0;
+
+        if (el) {
+          el.innerHTML = tutors.map(t => {
+            const tSessions = app.sessions.filter(s => s.teacher_id === t.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(selMonth));
+            const hrs = tSessions.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+            const rate = Number(savedRates[t.id] || 300);
+            const payout = Math.round(hrs * rate);
+            totalPayouts += payout;
+
+            // Per-student breakdown for WhatsApp Payout Slip
+            const byClass = {};
+            tSessions.forEach(s => {
+              byClass[s.class_id] = (byClass[s.class_id] || 0) + ((s.tutor_sec || 0) / 3600);
+            });
+            const slipLines = Object.entries(byClass).map(([cid, h]) => {
+              const c = app.classes.find(x => x.id === cid);
+              return `• ${c ? `${c.title} (${c.subject})` : 'Class'}: ${h.toFixed(1)} hrs × ₹${rate} = ₹${Math.round(h * rate).toLocaleString('en-IN')}`;
+            });
+            const slipText = `VidyaKalvi Academy — Tutor Payout Slip (${selMonth})\nTutor: ${t.full_name}\n\n${slipLines.length ? slipLines.join('\n') : 'No verified sessions this month.'}\n\nTotal Verified: ${hrs.toFixed(1)} hrs\nTotal Payout: ₹${payout.toLocaleString('en-IN')}/-\n\nThank you for teaching with VidyaKalvi Academy!`;
+            const slipHref = t.phone ? `https://wa.me/${cleanPhone(t.phone)}?text=${encodeURIComponent(slipText)}` : `https://wa.me/?text=${encodeURIComponent(slipText)}`;
+
+            return `
+              <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-bold text-vk-plum-deep">${t.full_name}</div>
+                  <div class="text-[11px] text-gray-500">${selMonth} • ${hrs.toFixed(1)} verified hrs</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
+                    <span class="text-[10px]">₹/hr:</span>
+                    <input type="number" min="50" step="50" value="${rate}" data-tutor-rate="${t.id}" class="w-14 text-center font-bold bg-white border border-vk rounded-full text-xs" />
+                  </div>
+                  <span class="font-bold text-sm text-emerald-700">₹${payout.toLocaleString('en-IN')}</span>
+                  <a href="${slipHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700">Send Payout Slip</a>
+                </div>
+              </div>
+            `;
+          }).join('');
+          el.querySelectorAll('[data-tutor-rate]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              const rates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+              rates[inp.dataset.tutorRate] = Number(inp.value) || 300;
+              localStorage.setItem('vk_tutor_rates', JSON.stringify(rates));
+              renderAdminFeePaid();
+            });
+          });
+        }
+
+        // Net Academy Profit Snapshot
+        const profitBanner = document.getElementById('admin-net-profit-banner');
+        if (profitBanner) {
+          const totalCollected = (app.payments || [])
+            .filter(p => p.status === 'paid' && String(p.billing_month || '') === selMonth)
+            .reduce((sum, p) => sum + Number(p.amount_inr || 0), 0);
+          const netMargin = totalCollected - totalPayouts;
+          profitBanner.innerHTML = `
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-vk-plum">Net Academy Profit Snapshot (${selMonth})</div>
+              <div class="text-xs text-gray-600 mt-0.5">Collected ₹${totalCollected.toLocaleString('en-IN')} − Tutor Payouts ₹${totalPayouts.toLocaleString('en-IN')}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-semibold text-gray-500 uppercase">Net Margin</div>
+              <div class="text-xl font-bold ${netMargin >= 0 ? 'text-emerald-700' : 'text-rose-700'}">₹${netMargin.toLocaleString('en-IN')}</div>
+            </div>
+          `;
+        }
+      };
+
+      // 18. Enhance renderAdminLeads: Demo -> 1-Tap Convert to Course
+      const _origRenderAdminLeads = renderAdminLeads;
+      window.renderAdminLeads = async function() {
+        await _origRenderAdminLeads();
+        const list = document.getElementById('admin-leads-list');
+        if (!list) return;
+        const { data } = await sb.from('student_leads').select('*').order('created_at', { ascending: false });
+        if (!data || !data.length) return;
+        list.querySelectorAll(':scope > div').forEach((row, idx) => {
+          const lead = data[idx];
+          if (!lead || row.dataset.v28Lead === '1') return;
+          row.dataset.v28Lead = '1';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700';
+          btn.textContent = 'Convert to Course';
+          btn.addEventListener('click', () => {
+            document.getElementById('enroll-title').value = lead.name || '';
+            document.getElementById('enroll-subject').value = lead.subject || '';
+            document.getElementById('enroll-phone').value = lead.phone || '';
+            document.getElementById('modal-enroll').classList.remove('hidden');
+            syncEnrollModeFields();
+            showToast('Pre-filled course form from lead!', 'green');
+          });
+          const actionsWrap = row.querySelector('div:last-child') || row;
+          actionsWrap.appendChild(btn);
+        });
+      };
+
+      // 19. Enhance Quiz AI Prompt with Selected School Board (v27)
+      const origCopyQuizPrompt = document.getElementById('btn-copy-ai-quiz-prompt');
+      if (origCopyQuizPrompt) {
+        origCopyQuizPrompt.addEventListener('click', (e) => {
+          e.stopImmediatePropagation();
+          const board = document.getElementById('qz-board')?.value || 'CBSE';
+          const grade = document.getElementById('qz-grade')?.value || 'Class 10';
+          const subj = document.getElementById('qz-subject')?.value.trim() || 'Science';
+          const unit = document.getElementById('qz-unit')?.value.trim() || 'Unit 1';
+          const promptText = `Create exactly 20 multiple-choice questions aligned to ${board} syllabus for ${grade}, Subject: ${subj}, Unit: ${unit}. Return ONLY a valid JSON array of 20 objects with keys: "q" (string), "options" (array of 4 strings), and "answer" (integer 0-3).`;
+          copyText(promptText);
+          showToast(`Copied ${board} AI Quiz prompt!`, 'green');
+        }, true);
+      }
+
+      // Close modal handler for any newly added modals
+      document.querySelectorAll('[data-close-modal="modal-admin-chat"], [data-close-modal="modal-parent-feedback"]').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById(b.dataset.closeModal).classList.add('hidden');
+        });
+      });
+    })();
+
   </script>
 </body>
 </html>
