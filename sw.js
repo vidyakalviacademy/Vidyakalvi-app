@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vidyakalvi-pwa-v8';
+const CACHE_NAME = 'vidyakalvi-pwa-v13';
 const SHELL_ASSETS = ['./', './index.html', './manifest.json', './logo.png'];
 
 self.addEventListener('install', (event) => {
