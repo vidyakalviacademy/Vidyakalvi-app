@@ -433,7 +433,10 @@
 
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
           <div class="px-4 py-3 border-b border-vk flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-vk-plum-deep">Master Session Verification Log</h2>
+            <div class="flex-1 min-w-[200px]">
+              <h2 class="text-sm font-bold text-vk-plum-deep">Master Session Verification Log</h2>
+              <input id="admin-session-search" type="text" placeholder="Search student, tutor, subject, or #code..." class="mt-1.5 w-full max-w-xs px-3 py-1.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+            </div>
             <span id="admin-flag-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Needs Review</span>
           </div>
           <div class="overflow-x-auto">
@@ -449,6 +452,7 @@
               </thead>
               <tbody id="admin-sessions-tbody" class="divide-y divide-pink-50"></tbody>
             </table>
+          <div id="admin-sessions-more-wrap" class="hidden p-2.5 text-center border-t border-vk bg-vk-bg/50"><button id="btn-sessions-show-more" type="button" class="px-4 py-1.5 rounded-full bg-white border border-vk text-xs font-semibold text-vk-plum-deep hover:bg-vk-soft">Show More Sessions</button></div>
           </div>
         </div>
       </div>
@@ -463,7 +467,8 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Course / Student</label>
+                <label class="block text-[11px] font-semibold text-gray-600 mb-1">Course / Student (Search by Name, Subject, or 5-Digit Code)</label>
+                <input id="fee-course-search" type="text" placeholder="Type student name, subject, or #code..." class="w-full px-3 py-1.5 mb-1.5 text-xs bg-white border border-vk rounded-xl focus:outline-none focus:border-vk-plum" />
                 <select id="fee-course-select" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold"></select>
               </div>
               <div>
@@ -534,7 +539,10 @@
         <div class="bg-white border border-vk rounded-2xl p-4 space-y-3">
           <div class="text-sm font-bold text-vk-plum-deep">Record Fee Payment</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
-            <select id="fp-course-select" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+            <div class="space-y-1">
+              <input id="fp-course-search" type="text" placeholder="Filter student / #code..." class="w-full px-2.5 py-1.5 bg-white border border-vk rounded-xl text-[11px] focus:outline-none focus:border-vk-plum" />
+              <select id="fp-course-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+            </div>
             <input id="fp-month-input" type="month" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold" />
             <input id="fp-classes-input" type="number" min="0" step="1" placeholder="Classes Paid (opt)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold" />
             <input id="fp-amount-input" type="number" min="0" step="50" placeholder="Amount (₹)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold" />
@@ -5167,12 +5175,12 @@
             const firstCourse = grp && grp.courses && grp.courses[0];
             const idForCode = (grp && grp.studentId) || (firstCourse && firstCourse.id) || key;
             const code = getVk5Code(idForCode);
-            const nameEl = btn.querySelector('.font-bold');
+            const nameEl = btn.querySelector('.text-vk-plum-deep.font-bold, span.font-bold') || btn.querySelectorAll('.font-bold')[1];
             if (nameEl) {
               const badge = document.createElement('span');
-              badge.className = 'ml-1.5 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum';
+              badge.className = 'ml-1.5 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum shrink-0';
               badge.textContent = '#' + code;
-              nameEl.appendChild(badge);
+              nameEl.insertAdjacentElement('afterend', badge);
               btn.dataset.v29Coded = '1';
             }
           });
@@ -5641,6 +5649,107 @@
               <div class="text-xl font-bold ${netMargin >= 0 ? 'text-emerald-700' : 'text-rose-700'}">₹${netMargin.toLocaleString('en-IN')}</div>
             </div>
           `;
+        }
+      };
+    })();
+
+  
+    // =========================================================================
+    // VIDYAKALVI ACADEMY PWA — V34 100+ STUDENT SCALING & SEARCHABLE PICKERS
+    // =========================================================================
+    (function initVidyaKalviV34() {
+      let sessionLimit = 25;
+      let sessionSearchQuery = '';
+
+      // Filter any course <select> by student name, subject, grade, or 5-digit code
+      function filterCourseSelect(selectId, queryStr) {
+        const sel = document.getElementById(selectId);
+        if (!sel) return;
+        const q = String(queryStr || '').trim().toLowerCase();
+        const prevVal = sel.value;
+        const list = (app.classes || []).filter(c => {
+          if (!q) return true;
+          const code = (typeof getVk5Code === 'function') ? getVk5Code(c.id) : '';
+          const hay = `${c.title || ''} ${c.subject || ''} ${c.grade || ''} #${code}`.toLowerCase();
+          return hay.includes(q);
+        });
+        sel.innerHTML = list.length
+          ? list.map(c => {
+              const code = (typeof getVk5Code === 'function') ? ` (#${getVk5Code(c.id)})` : '';
+              return `<option value="${c.id}">${c.title}${code} — ${c.subject}</option>`;
+            }).join('')
+          : `<option value="">No matching student/course</option>`;
+        if (list.some(c => c.id === prevVal)) sel.value = prevVal;
+        sel.dispatchEvent(new Event('change'));
+      }
+
+      const feeSearchInp = document.getElementById('fee-course-search');
+      if (feeSearchInp) {
+        feeSearchInp.addEventListener('input', () => filterCourseSelect('fee-course-select', feeSearchInp.value));
+      }
+      const fpSearchInp = document.getElementById('fp-course-search');
+      if (fpSearchInp) {
+        fpSearchInp.addEventListener('input', () => filterCourseSelect('fp-course-select', fpSearchInp.value));
+      }
+
+      // Apply search + pagination to Master Session Verification Log
+      function applySessionLogFilterAndLimit() {
+        const tbody = document.getElementById('admin-sessions-tbody');
+        const moreWrap = document.getElementById('admin-sessions-more-wrap');
+        const moreBtn = document.getElementById('btn-sessions-show-more');
+        if (!tbody) return;
+        const q = sessionSearchQuery;
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        let matched = 0;
+        let shown = 0;
+        rows.forEach(tr => {
+          const txt = (tr.textContent || '').toLowerCase();
+          const ok = !q || txt.includes(q);
+          if (!ok) {
+            tr.style.display = 'none';
+            return;
+          }
+          matched++;
+          if (shown < sessionLimit) {
+            tr.style.display = '';
+            shown++;
+          } else {
+            tr.style.display = 'none';
+          }
+        });
+        if (moreWrap && moreBtn) {
+          const remaining = matched - shown;
+          moreWrap.classList.toggle('hidden', remaining <= 0);
+          if (remaining > 0) moreBtn.textContent = `Show More (${remaining} older session${remaining === 1 ? '' : 's'})`;
+        }
+      }
+
+      const sessSearchInp = document.getElementById('admin-session-search');
+      if (sessSearchInp) {
+        sessSearchInp.addEventListener('input', () => {
+          sessionSearchQuery = sessSearchInp.value.trim().toLowerCase();
+          sessionLimit = 25;
+          applySessionLogFilterAndLimit();
+        });
+      }
+      const moreBtn = document.getElementById('btn-sessions-show-more');
+      if (moreBtn) {
+        moreBtn.addEventListener('click', () => {
+          sessionLimit += 25;
+          applySessionLogFilterAndLimit();
+        });
+      }
+
+      // Hook into renderAdmin and renderFeeCalculator / renderAdminFeePaid
+      const _prevRenderAdminV31 = window.renderAdmin;
+      window.renderAdmin = function() {
+        _prevRenderAdminV31();
+        applySessionLogFilterAndLimit();
+        if (feeSearchInp && feeSearchInp.value.trim()) {
+          filterCourseSelect('fee-course-select', feeSearchInp.value);
+        }
+        if (fpSearchInp && fpSearchInp.value.trim()) {
+          filterCourseSelect('fp-course-select', fpSearchInp.value);
         }
       };
     })();
