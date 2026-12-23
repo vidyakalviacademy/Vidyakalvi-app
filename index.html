@@ -241,11 +241,20 @@
               <input id="quick-msg-input" type="text" placeholder="Ask a quick doubt or send a message..." class="flex-1 min-w-0 px-3.5 py-2 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300" />
               <button id="btn-send-quick-msg" type="button" class="px-3.5 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum shrink-0">Send</button>
             </div>
-            <div id="teacher-composer" class="flex items-center gap-2">
-              <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100 shrink-0">
-                <i data-lucide="paperclip" class="w-3.5 h-3.5 text-vk-plum"></i> Share Note / Drive Link
-              </button>
-              <button id="btn-log-leave-mobile" type="button" class="hidden">Holiday</button>
+            <div id="teacher-composer" class="space-y-2">
+              <div id="tutor-meet-bar" class="flex items-center gap-1.5">
+                <input id="tutor-meet-input" type="url" placeholder="Paste your Google Meet link (meet.google.com/...)" class="flex-1 min-w-0 px-3 py-1.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300" />
+                <button id="btn-save-tutor-meet" type="button" class="px-3 py-1.5 rounded-full bg-vk-soft border border-vk text-vk-plum-deep text-xs font-semibold hover:bg-pink-100 shrink-0">Save</button>
+                <button id="btn-open-tutor-meet" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0" title="Open Meet &amp; log attendance check">
+                  <i data-lucide="video" class="w-3.5 h-3.5"></i> Open
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="btn-open-note-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100 shrink-0">
+                  <i data-lucide="paperclip" class="w-3.5 h-3.5 text-vk-plum"></i> Share Note / Drive Link
+                </button>
+                <button id="btn-log-leave-mobile" type="button" class="hidden">Holiday</button>
+              </div>
             </div>
             <div id="student-composer" class="hidden flex items-center justify-between gap-2">
               <button id="btn-open-hw-modal" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100 shrink-0">
@@ -281,6 +290,9 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button id="btn-open-enroll" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
             <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add Course / Class
+          </button>
+          <button id="btn-open-admin-note" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shadow-sm">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Send Note / PDF
           </button>
           <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Payout CSV
@@ -443,11 +455,14 @@
       <div id="admin-tab-feepaid" class="hidden space-y-4">
         <div id="admin-feepaid-kpis" class="grid grid-cols-3 gap-2.5"></div>
 
+        <div id="admin-pending-dues-box" class="bg-white border border-amber-200 rounded-2xl p-4 space-y-2.5"></div>
+
         <div class="bg-white border border-vk rounded-2xl p-4 space-y-3">
           <div class="text-sm font-bold text-vk-plum-deep">Record Fee Payment</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
             <select id="fp-course-select" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
             <input id="fp-month-input" type="month" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold" />
+            <input id="fp-classes-input" type="number" min="0" step="1" placeholder="Classes Paid (opt)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold" />
             <input id="fp-amount-input" type="number" min="0" step="50" placeholder="Amount (₹)" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold" />
             <select id="fp-mode-select" class="px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold">
               <option value="UPI">UPI</option>
@@ -459,9 +474,16 @@
               <option value="pending">Pending</option>
             </select>
           </div>
-          <button id="btn-record-feepaid" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
-            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Save Payment Record
-          </button>
+          <div id="fp-classes-hint" class="text-[11px] text-vk-plum font-semibold"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs text-vk-plum-deep font-medium cursor-pointer">
+              <input id="fp-partial-check" type="checkbox" class="accent-[#7A1F4D] w-3.5 h-3.5" />
+              Add to existing payment for this month (Partial / Installment)
+            </label>
+            <button id="btn-record-feepaid" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Save Payment Record
+            </button>
+          </div>
         </div>
 
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
@@ -788,6 +810,82 @@
   </div>
 
     <!-- MODAL: Weekly Unit Quizzes (20 Qns / Unit • Auto-expires in 7 days) -->
+  <!-- Modal: Admin Send Official Note / PDF Link -->
+  <div id="modal-admin-note" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-vk bg-vk-soft/60 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm text-vk-plum-deep flex items-center gap-1.5"><i data-lucide="file-text" class="w-4 h-4 text-vk-plum"></i> Send Official Note / PDF</h3>
+          <p class="text-[11px] text-gray-500">Sent as VidyaKalvi Academy • Tutors can also share notes</p>
+        </div>
+        <button type="button" data-close-modal="modal-admin-note" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Send To</label>
+          <select id="an-target-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Title</label>
+          <input id="an-title" type="text" placeholder="e.g., Unit 1 Motion — Official Notes PDF" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Google Drive / PDF Link</label>
+          <input id="an-url" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Short Message / Instructions (Optional)</label>
+          <textarea id="an-desc" rows="2" placeholder="e.g., Revise formulas on page 2 before Friday's quiz." class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl"></textarea>
+        </div>
+        <button id="btn-an-send" type="button" class="w-full py-2.5 rounded-full bg-vk-plum text-white text-xs font-bold hover-vk-plum shadow-sm">
+          Send to Selected Student(s)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Home Tuition Parent Signature Attendance -->
+  <div id="modal-home-sign" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-md max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-vk bg-vk-soft/60 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-sm text-vk-plum-deep flex items-center gap-1.5"><i data-lucide="pen-tool" class="w-4 h-4 text-vk-plum"></i> Parent Signature Attendance</h3>
+          <p id="hs-meta" class="text-[11px] text-gray-600">Home Tuition • Verified with time</p>
+        </div>
+        <button type="button" data-close-modal="modal-home-sign" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3">
+        <div id="hs-time-box" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold"></div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">Topic Covered Today (Optional)</label>
+          <input id="hs-topic-input" type="text" placeholder="e.g., Chapter 4 Fractions & live homework check" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-bold text-vk-plum-deep">Parent Sign Below (Use Finger)</label>
+            <button id="btn-hs-clear" type="button" class="px-2.5 py-0.5 rounded-full bg-vk-bg border border-vk text-[11px] font-semibold text-gray-600 hover:bg-vk-soft">Clear</button>
+          </div>
+          <canvas id="hs-canvas" width="380" height="170" class="w-full h-44 bg-white border-2 border-dashed border-vk rounded-2xl touch-none cursor-crosshair"></canvas>
+        </div>
+        <button id="btn-hs-save" type="button" class="w-full py-2.5 rounded-full bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm">
+          Save Signed Attendance
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: View Saved Parent Signature -->
+  <div id="modal-view-sig" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-sm p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-vk-plum-deep">Parent Signature Proof</h3>
+        <button type="button" data-close-modal="modal-view-sig" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="sig-view-meta" class="text-xs text-gray-600 font-semibold"></div>
+      <img id="sig-view-img" src="" alt="Parent Signature" class="w-full h-44 object-contain bg-vk-bg border border-vk rounded-2xl p-2" />
+    </div>
+  </div>
+
   <!-- Modal: Add / Manage Admins -->
   <div id="modal-manage-admins" class="hidden fixed inset-0 bg-black/40 z-40 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl border border-vk w-full max-w-md max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
@@ -1141,9 +1239,10 @@
       const teacher = app.profilesById[cls.teacher_id];
       const live = app.sessions.find(s => s.class_id === cls.id && ['waiting_student', 'active', 'confirming'].includes(s.status));
 
+      const isHomeTuition = cls.delivery_mode === 'home';
       document.getElementById('active-name').textContent = isStudent ? `${teacher ? teacher.full_name : 'Tutor'} (Teacher)` : cls.title;
       document.getElementById('active-avatar').textContent = cls.title.slice(0, 2).toUpperCase();
-      document.getElementById('active-type-badge').textContent = cls.class_type === 'batch' ? 'Small Batch' : '1-on-1';
+      document.getElementById('active-type-badge').textContent = isHomeTuition ? 'Home Tuition' : (cls.class_type === 'batch' ? 'Small Batch' : '1-on-1');
       const makeupDue = app.sessions.filter(s => s.class_id === cls.id && s.session_kind === 'no_class').length;
       document.getElementById('active-sub').textContent = `${cls.grade} • ${cls.subject}${cls.schedule_text ? ' • ' + cls.schedule_text : ''}${makeupDue ? ' • ' + makeupDue + ' Makeup Due' : ''}`;
 
@@ -1160,10 +1259,15 @@
 
       const meetBtn = document.getElementById('btn-meet-link');
       meetBtn.href = cls.meet_url || '#';
-      meetBtn.classList.toggle('hidden', !cls.meet_url);
+      meetBtn.classList.toggle('hidden', isHomeTuition || !cls.meet_url);
 
       document.getElementById('teacher-composer').classList.toggle('hidden', isStudent);
-      document.getElementById('student-composer').classList.toggle('hidden', !isStudent);
+      document.getElementById('tutor-meet-bar').classList.toggle('hidden', isStudent || isHomeTuition);
+      if (!isStudent) {
+        const meetInp = document.getElementById('tutor-meet-input');
+        if (document.activeElement !== meetInp) meetInp.value = cls.meet_url || '';
+      }
+      document.getElementById('student-composer').classList.toggle('hidden', !isStudent || isHomeTuition);
       document.getElementById('btn-log-leave').classList.toggle('hidden', isStudent);
       document.getElementById('btn-report-noshow').classList.toggle('hidden', !isStudent);
       document.getElementById('btn-parent-fees').classList.toggle('hidden', !isStudent);
@@ -1186,11 +1290,14 @@
         }
       } else {
         if (!live) {
-          btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i> Start Class`;
+          btn.innerHTML = `<i data-lucide="play" class="w-3.5 h-3.5"></i> ${isHomeTuition ? 'Start Home Class' : 'Start Class'}`;
           btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum';
         } else if (live.status === 'confirming') {
           btn.innerHTML = `<i data-lucide="hourglass" class="w-3.5 h-3.5"></i> Waiting Confirm`;
           btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-600 text-white';
+        } else if (isHomeTuition) {
+          btn.innerHTML = `<i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Parent Sign & End`;
+          btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700';
         } else {
           btn.innerHTML = `<i data-lucide="square" class="w-3.5 h-3.5"></i> End Class`;
           btn.className = 'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700';
@@ -1246,21 +1353,35 @@
               `;
             }
             const ok = item.status === 'verified';
+            const sigAtt = app.attachments.find(a => a.description === '__sig__' + item.id);
+            const tStart = item.tutor_start ? new Date(item.tutor_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+            const tEnd = item.tutor_end ? new Date(item.tutor_end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
             return `
               <div class="bg-white border ${ok ? 'border-emerald-200' : 'border-amber-300'} rounded-2xl p-3.5 max-w-xl mx-auto shadow-sm">
                 <div class="flex items-center justify-between text-[11px] mb-1">
-                  <span class="text-gray-500 font-semibold">${fmtDate(item.created_at)}</span>
-                  <span class="px-2.5 py-0.5 rounded-full font-semibold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${item.status}</span>
+                  <span class="text-gray-500 font-semibold">${fmtDate(item.created_at)}${tStart && tEnd ? ` • ${tStart} – ${tEnd}` : ''}</span>
+                  <span class="px-2.5 py-0.5 rounded-full font-semibold ${ok ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${sigAtt ? '✓ Parent Signed' : item.status}</span>
                 </div>
                 <div class="text-xs sm:text-sm font-bold text-vk-plum-deep">${item.topic || 'Class Session'}</div>
                 <div class="mt-2 flex flex-wrap gap-2 text-[11px]">
                   <span class="bg-vk-bg px-2.5 py-1 rounded-full border border-vk">Tutor: <strong>${fmtDuration(item.tutor_sec)}</strong></span>
                   <span class="bg-vk-bg px-2.5 py-1 rounded-full border border-vk">Student: <strong>${fmtDuration(item.student_sec)}</strong></span>
                 </div>
+                ${sigAtt && sigAtt.external_url ? `
+                  <div class="mt-2.5 p-2 rounded-xl bg-vk-bg border border-vk flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-[10px] font-bold text-emerald-700 uppercase">Parent Signature Verified</div>
+                      <div class="text-[11px] text-gray-500">${sigAtt.title || ''}</div>
+                    </div>
+                    <img src="${sigAtt.external_url}" alt="Parent Signature" class="h-12 max-w-[140px] object-contain bg-white rounded-lg border border-pink-100 px-1.5 py-0.5" />
+                  </div>
+                ` : ''}
                 ${item.flag_reason ? `<div class="mt-1.5 text-[11px] text-amber-700">${item.flag_reason}</div>` : ''}
               </div>
             `;
           }
+          // Skip internal signature and Meet-open tracking records
+          if (String(item.description || '').startsWith('__sig__') || item.description === '__meet_open__') return '';
           // Attachment or Quick Doubt Message
           if (item.description === '__msg__') {
             const sender = app.profilesById[item.uploaded_by];
@@ -1278,7 +1399,7 @@
             return `
               <div class="flex justify-end">
                 <div class="bg-vk-plum text-white rounded-2xl rounded-tr-sm p-3.5 max-w-md shadow-sm text-xs space-y-1">
-                  <div class="text-[10px] text-pink-200 uppercase font-semibold">Teacher Note • Permanent • ${fmtDate(item.created_at)}</div>
+                  <div class="text-[10px] text-pink-200 uppercase font-semibold">${(app.profilesById[item.uploaded_by]?.role === 'admin') ? 'VidyaKalvi Academy Note • Official' : 'Teacher Note • Permanent'} • ${fmtDate(item.created_at)}</div>
                   <div class="font-bold">${item.title}</div>
                   ${item.description ? `<div class="text-pink-100">${item.description}</div>` : ''}
                   <div class="pt-1.5">
@@ -1532,11 +1653,23 @@
         }
       });
 
+      const thisMonthNow = new Date().toISOString().slice(0, 7);
       const groups = Array.from(groupMap.values());
       document.getElementById('admin-courses-list').innerHTML = groups.length
         ? groups.map(g => {
             const isOpen = !!app.expandedStudents[g.key];
             const subjectsSummary = g.courses.map(c => c.subject).join(', ');
+            const courseIds = new Set(g.courses.map(x => x.id));
+            const studSessions = app.sessions.filter(s => courseIds.has(s.class_id) && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status));
+            const totalHrsAll = studSessions.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+            const totalHrsMo = studSessions.filter(s => String(s.created_at || '').startsWith(thisMonthNow)).reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+            const collectibleNow = Math.round(g.courses.reduce((sum, c) => {
+              const ch = studSessions.filter(s => s.class_id === c.id && String(s.created_at || '').startsWith(thisMonthNow)).reduce((acc, s) => acc + ((s.tutor_sec || 0) / 3600), 0);
+              return sum + ch * Number(c.hourly_rate || 0);
+            }, 0));
+            const fullPlanFee = Math.round(g.courses.reduce((sum, c) => sum + (Number(c.monthly_target || 0) * Number(c.hourly_rate || 0)), 0));
+            const paidThisMo = Math.round((app.payments || []).filter(p => courseIds.has(p.class_id) && p.billing_month === thisMonthNow && p.status === 'paid').reduce((sum, p) => sum + Number(p.amount_inr || 0), 0));
+            const balanceDue = Math.max(0, collectibleNow - paidThisMo);
             return `
               <div class="bg-white">
                 <button type="button" data-toggle-student="${g.key}" class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-vk-bg transition">
@@ -1548,6 +1681,7 @@
                       <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="font-bold text-sm text-vk-plum-deep truncate">${g.name}</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-vk-soft text-vk-plum">${g.courses.length} ${g.courses.length === 1 ? 'Class' : 'Classes'}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">₹${collectibleNow.toLocaleString('en-IN')} collectible</span>
                       </div>
                       <div class="text-[11px] text-gray-500 truncate">${subjectsSummary} • ${g.subtitle}</div>
                     </div>
@@ -1555,22 +1689,35 @@
                   <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-vk-plum shrink-0"></i>
                 </button>
                 ${isOpen ? (() => {
-                  const thisMonth = new Date().toISOString().slice(0, 7);
-                  const courseIds = new Set(g.courses.map(x => x.id));
-                  const studSessions = app.sessions.filter(s => courseIds.has(s.class_id) && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status));
-                  const totalHrsAll = studSessions.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
-                  const totalHrsMo = studSessions.filter(s => String(s.created_at || '').startsWith(thisMonth)).reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
                   return `
                   <div class="px-4 pb-3 pt-2 space-y-2.5 bg-vk-bg/60 border-t border-pink-50">
-                    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-vk text-xs">
-                      <span class="font-semibold text-vk-plum-deep">Total Verified Hours</span>
-                      <div class="flex items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full bg-vk-soft text-vk-plum font-bold">${totalHrsMo.toFixed(1)} hrs this month</span>
-                        <span class="px-2.5 py-0.5 rounded-full bg-vk-bg border border-vk text-gray-600 font-semibold">${totalHrsAll.toFixed(1)} hrs overall</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-vk text-xs">
+                        <span class="font-semibold text-vk-plum-deep">Total Verified Hours</span>
+                        <div class="flex items-center gap-1.5">
+                          <span class="px-2.5 py-0.5 rounded-full bg-vk-soft text-vk-plum font-bold">${totalHrsMo.toFixed(1)} hrs mo</span>
+                          <span class="px-2.5 py-0.5 rounded-full bg-vk-bg border border-vk text-gray-600 font-semibold">${totalHrsAll.toFixed(1)} hrs total</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+                        <div>
+                          <div class="font-semibold text-emerald-900">Collectible Fee (This Month)</div>
+                          <div class="text-[10px] text-emerald-800">Paid: ₹${paidThisMo.toLocaleString('en-IN')} • Balance: ₹${balanceDue.toLocaleString('en-IN')} • Plan: ₹${fullPlanFee.toLocaleString('en-IN')}/mo</div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-bold">₹${collectibleNow.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" data-progress-pdf="${g.key}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-vk-plum text-white text-[11px] font-semibold hover-vk-plum shadow-sm">
+                        <i data-lucide="file-badge" class="w-3.5 h-3.5"></i> Monthly Progress Report (PDF)
+                      </button>
+                      <button type="button" data-progress-wa="${g.key}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-100">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Share Progress on WA
+                      </button>
+                    </div>
                     ${g.courses.map(c => {
-                      const cHrsMo = studSessions.filter(s => s.class_id === c.id && String(s.created_at || '').startsWith(thisMonth)).reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+                      const cHrsMo = studSessions.filter(s => s.class_id === c.id && String(s.created_at || '').startsWith(thisMonthNow)).reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+                      const cFeeMo = Math.round(cHrsMo * Number(c.hourly_rate || 0));
                       const linkedIds = app.classMembers.filter(m => m.class_id === c.id).map(m => m.student_id);
                       const availableStudents = studentList.filter(s => !linkedIds.includes(s.id));
                       const modeVal = getMode(c);
@@ -1583,7 +1730,7 @@
                       return `
                         <div class="p-3 rounded-xl bg-white border border-vk space-y-2 text-xs">
                           <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <div class="font-bold text-vk-plum-deep">${c.subject} <span class="font-normal text-gray-500">• ${c.grade} • ₹${c.hourly_rate}/hr • <strong class="text-vk-plum">${cHrsMo.toFixed(1)} hrs</strong> this mo</span></div>
+                            <div class="font-bold text-vk-plum-deep">${c.subject} <span class="font-normal text-gray-500">• ${c.grade} • <strong class="text-vk-plum">${cHrsMo.toFixed(1)} hrs</strong> • <strong class="text-emerald-700">₹${cFeeMo.toLocaleString('en-IN')}</strong> due${modeVal !== 'home' ? ` • Meet opens: <strong>${app.attachments.filter(a => a.class_id === c.id && a.description === '__meet_open__' && String(a.created_at || '').startsWith(thisMonthNow)).length}</strong>` : ''}</span></div>
                             <div class="flex items-center gap-1">
                               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${modeVal === 'home' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-blue-50 text-blue-800 border border-blue-200'}">${getModeLabel(modeVal)}</span>
                               <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-vk-soft text-vk-plum uppercase">${getDivision(c) === 'school' ? (getGradeNum(c) || 'Class 1-12') : getDivision(c)}</span>
@@ -1594,6 +1741,10 @@
                             <button type="button" data-delete-course="${c.id}" class="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-semibold hover:bg-rose-100">Delete Course</button>
                           </div>
                           <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
+                              <span class="text-[11px]">₹/hr:</span>
+                              <input type="number" min="0" step="50" value="${c.hourly_rate || 0}" data-edit-rate="${c.id}" class="w-16 text-center font-bold text-emerald-700 bg-white border border-vk rounded-full text-xs" />
+                            </div>
                             <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1">
                               <span class="text-[11px]">Classes/mo:</span>
                               <input type="number" min="1" max="31" value="${c.monthly_target}" data-edit-target="${c.id}" class="w-11 text-center font-bold text-vk-plum bg-white border border-vk rounded-full text-xs" />
@@ -1622,12 +1773,28 @@
           }).join('')
         : `<div class="p-6 text-center text-xs text-gray-400">No classes in this category yet.</div>`;
 
+      app.studentGroupsByKey = Object.fromEntries(groups.map(g => [g.key, g]));
+      document.querySelectorAll('[data-progress-pdf]').forEach(btn => {
+        btn.addEventListener('click', () => openMonthlyProgressReport(btn.dataset.progressPdf));
+      });
+      document.querySelectorAll('[data-progress-wa]').forEach(btn => {
+        btn.addEventListener('click', () => shareMonthlyProgressWA(btn.dataset.progressWa));
+      });
       document.querySelectorAll('[data-toggle-student]').forEach(btn => {
         btn.addEventListener('click', () => {
           const k = btn.dataset.toggleStudent;
           app.expandedStudents[k] = !app.expandedStudents[k];
           renderAdmin();
           lucide.createIcons();
+        });
+      });
+      document.querySelectorAll('[data-edit-rate]').forEach(inp => {
+        inp.addEventListener('change', async () => {
+          const val = Math.max(0, Number(inp.value) || 0);
+          const { error } = await sb.from('classes').update({ hourly_rate: val }).eq('id', inp.dataset.editRate);
+          if (error) { showToast('Rate update failed: ' + error.message, 'amber'); return; }
+          showToast(`Updated rate to ₹${val}/hr`, 'green');
+          loadAllData();
         });
       });
       document.querySelectorAll('[data-edit-target]').forEach(inp => {
@@ -1688,16 +1855,42 @@
         const cls = app.classes.find(c => c.id === s.class_id);
         const t = app.profilesById[s.teacher_id];
         const needsAction = ['flagged', 'auto_closed', 'tutor_noshow'].includes(s.status);
+        const sigAtt = app.attachments.find(a => a.description === '__sig__' + s.id);
+        const tStart = s.tutor_start ? new Date(s.tutor_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const tEnd = s.tutor_end ? new Date(s.tutor_end).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
         return `
           <tr>
-            <td class="px-4 py-2.5"><div class="font-semibold">${cls ? cls.title : 'Course'}</div><div class="text-[11px] text-gray-500">${fmtDate(s.created_at)} • ${s.topic || s.session_kind}</div></td>
+            <td class="px-4 py-2.5"><div class="font-semibold">${cls ? cls.title : 'Course'}</div><div class="text-[11px] text-gray-500">${fmtDate(s.created_at)}${tStart && tEnd ? ` (${tStart}–${tEnd})` : ''} • ${s.topic || s.session_kind}</div></td>
             <td class="px-4 py-2.5">${t ? t.full_name : '—'}</td>
             <td class="px-4 py-2.5 font-mono text-[11px]">${fmtDuration(s.tutor_sec)} / ${fmtDuration(s.student_sec)}</td>
-            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${needsAction ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${s.status}</span></td>
-            <td class="px-4 py-2.5 text-right">${needsAction ? `<button type="button" data-approve-sess="${s.id}" class="px-3 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold">Approve</button>` : '—'}</td>
+            <td class="px-4 py-2.5 space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold ${needsAction ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">${sigAtt ? '✓ Parent Signed' : s.status}</span>
+              ${(() => {
+                if (!cls || cls.delivery_mode === 'home' || s.session_kind !== 'class') return '';
+                const sStartMs = new Date(s.tutor_start || s.created_at).getTime();
+                const sEndMs = new Date(s.tutor_end || s.created_at).getTime();
+                const opened = app.attachments.some(a => a.class_id === s.class_id && a.description === '__meet_open__' && new Date(a.created_at).getTime() >= (sStartMs - 15 * 60000) && new Date(a.created_at).getTime() <= (sEndMs + 5 * 60000));
+                const min30 = Number(s.tutor_sec || 0) >= 1800;
+                return `<div class="flex flex-wrap gap-1"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${opened ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}">${opened ? '✓ Meet Opened' : '⚠ No Meet Open'}</span><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${min30 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${min30 ? '✓ ≥30m' : '⚠ <30m'}</span></div>`;
+              })()}
+            </td>
+            <td class="px-4 py-2.5 text-right space-x-1">
+              ${sigAtt && sigAtt.external_url ? `<button type="button" data-view-sig="${sigAtt.id}" class="px-2.5 py-1 rounded-full bg-vk-soft border border-vk text-vk-plum-deep text-[11px] font-semibold">View Sign</button>` : ''}
+              ${needsAction ? `<button type="button" data-approve-sess="${s.id}" class="px-3 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold">Approve</button>` : (!sigAtt ? '—' : '')}
+            </td>
           </tr>
         `;
       }).join('') || `<tr><td colspan="5" class="p-5 text-center text-gray-400">No sessions recorded yet.</td></tr>`;
+
+      document.querySelectorAll('[data-view-sig]').forEach(b => {
+        b.addEventListener('click', () => {
+          const att = app.attachments.find(a => a.id === b.dataset.viewSig);
+          if (!att || !att.external_url) return;
+          document.getElementById('sig-view-meta').textContent = `${att.title || 'Parent Signature'} • ${fmtDate(att.created_at)}`;
+          document.getElementById('sig-view-img').src = att.external_url;
+          document.getElementById('modal-view-sig').classList.remove('hidden');
+        });
+      });
 
       document.querySelectorAll('[data-approve-sess]').forEach(b => {
         b.addEventListener('click', async () => {
@@ -1865,17 +2058,50 @@
           showToast('Joined class! Timer synced.', 'green');
           loadAllData();
         } else if (live.status === 'confirming') {
-          const { error } = await sb.from('sessions').update({ student_end: new Date().toISOString() }).eq('id', live.id);
+          const nowIso = new Date().toISOString();
+          const tStart = new Date(live.tutor_start || live.created_at).getTime();
+          const tEnd = new Date(live.tutor_end || nowIso).getTime();
+          const sStart = new Date(live.student_start || live.tutor_start || live.created_at).getTime();
+          const sEnd = new Date(nowIso).getTime();
+          const tutorSec = Math.max(0, Math.round((tEnd - tStart) / 1000));
+          const studentSec = Math.max(0, Math.round((sEnd - sStart) / 1000));
+          const diffSec = Math.abs(tutorSec - studentSec);
+          const maxDiff = Number(app.maxDiffSeconds || 60);
+          const meetOpened = app.attachments.some(a =>
+            a.class_id === cls.id &&
+            a.description === '__meet_open__' &&
+            new Date(a.created_at).getTime() >= (tStart - 15 * 60000) &&
+            new Date(a.created_at).getTime() <= (tEnd + 5 * 60000)
+          );
+          const flags = [];
+          if (tutorSec < 1800) flags.push(`Under 30-min minimum (${fmtDuration(tutorSec)})`);
+          if (diffSec > maxDiff) flags.push(`Tutor/Student time diff ${fmtDuration(diffSec)}`);
+          if (cls.delivery_mode !== 'home' && !meetOpened) flags.push('No Meet link open logged');
+          const finalStatus = flags.length ? 'flagged' : 'verified';
+          const { error } = await sb.from('sessions').update({
+            student_end: nowIso,
+            tutor_sec: tutorSec,
+            student_sec: studentSec,
+            status: finalStatus,
+            flag_reason: flags.length ? flags.join(' • ') : (live.flag_reason || null)
+          }).eq('id', live.id);
           if (error) { showToast('Could not confirm end: ' + error.message, 'amber'); return; }
-          showToast('Class confirmed & logged!', 'green');
+          showToast(finalStatus === 'verified' ? 'Class verified (≥30 min & Meet matched)!' : 'Class logged — flagged for Admin review.', finalStatus === 'verified' ? 'green' : 'amber');
           loadAllData();
         }
       } else {
+        const isHome = cls.delivery_mode === 'home';
         if (!live) {
-          const { error } = await sb.from('sessions').insert({ class_id: cls.id, teacher_id: app.user.id, session_kind: 'class', status: 'waiting_student' });
+          const nowIso = new Date().toISOString();
+          const payload = isHome
+            ? { class_id: cls.id, teacher_id: app.user.id, session_kind: 'class', status: 'active', tutor_start: nowIso, student_start: nowIso }
+            : { class_id: cls.id, teacher_id: app.user.id, session_kind: 'class', status: 'waiting_student' };
+          const { error } = await sb.from('sessions').insert(payload);
           if (error) { showToast('Could not start class: ' + error.message, 'amber'); return; }
-          showToast('Class started! Waiting for student to tap Join.', 'green');
+          showToast(isHome ? 'Home class started! Get parent signature when finished.' : 'Class started! Waiting for student to tap Join.', 'green');
           loadAllData();
+        } else if (isHome) {
+          openHomeSignModal(cls, live);
         } else if (live.status !== 'confirming') {
           document.getElementById('end-topic-input').value = '';
           document.getElementById('end-reason-input').value = '';
@@ -2186,6 +2412,47 @@
       const monthInp = document.getElementById('fp-month-input');
       if (!monthInp.value) monthInp.value = new Date().toISOString().slice(0, 7);
 
+      // Pending Dues (This Month) with 1-tap WhatsApp reminder
+      const curMo = new Date().toISOString().slice(0, 7);
+      const pendingItems = app.classes.map(c => {
+        const moSess = app.sessions.filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(curMo));
+        const classesTaken = moSess.length;
+        const hrsMo = moSess.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+        const collectible = Math.round(hrsMo * Number(c.hourly_rate || 0));
+        const payRow = app.payments.find(p => p.class_id === c.id && p.billing_month === curMo);
+        const classesPaid = payRow ? Number(payRow.billable_hours || 0) : 0;
+        const classesLeft = Math.max(0, classesTaken - classesPaid);
+        const paidAmt = payRow && payRow.status === 'paid' ? Number(payRow.amount_inr || 0) : 0;
+        const partialAmt = payRow && payRow.status !== 'paid' ? Number(payRow.amount_inr || 0) : 0;
+        const dueAmt = payRow && payRow.status !== 'paid'
+          ? Math.max(0, collectible - partialAmt) || partialAmt
+          : Math.max(0, collectible - paidAmt);
+        return { c, classesTaken, classesPaid, classesLeft, hrsMo, collectible, paidAmt, partialAmt, dueAmt, payRow };
+      }).filter(x => x.dueAmt > 0 || x.classesLeft > 0 || (x.payRow && x.payRow.status !== 'paid'));
+
+      const pendBox = document.getElementById('admin-pending-dues-box');
+      pendBox.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-sm font-bold text-amber-900">Pending Dues (${curMo})</div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">${pendingItems.length} pending</span>
+        </div>
+        ${pendingItems.length ? pendingItems.map(x => {
+          const waText = encodeURIComponent(`Namaste! Gentle fee reminder from VidyaKalvi Academy for ${x.c.title} (${x.c.subject}) — ${curMo}. Verified hours: ${x.hrsMo.toFixed(1)} hrs. Balance due: ₹${x.dueAmt.toLocaleString('en-IN')}. Kindly confirm once paid so we can issue your official receipt. Thank you!`);
+          const waHref = x.c.parent_phone ? `https://wa.me/${cleanPhone(x.c.parent_phone)}?text=${waText}` : `https://wa.me/?text=${waText}`;
+          return `
+            <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-vk-plum-deep">${x.c.title} • ${x.c.subject}</div>
+                <div class="text-[11px] text-gray-600">${x.classesTaken} taken${x.classesPaid ? ` • <strong>${x.classesPaid} paid</strong> • <strong class="text-rose-700">${x.classesLeft} left</strong>` : ''} • ${x.hrsMo.toFixed(1)} hrs • Collectible: ₹${x.collectible.toLocaleString('en-IN')}${x.partialAmt ? ` • Part paid: ₹${x.partialAmt.toLocaleString('en-IN')}` : ''} • <strong class="text-amber-900">Due: ₹${x.dueAmt.toLocaleString('en-IN')}</strong></div>
+              </div>
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700 shrink-0">
+                Remind WA
+              </a>
+            </div>
+          `;
+        }).join('') : `<div class="text-xs text-emerald-700 font-medium">All caught up! No pending dues for ${curMo}.</div>`}
+      `;
+
       const listEl = document.getElementById('admin-feepaid-list');
       listEl.innerHTML = app.payments.length
         ? app.payments.map(p => {
@@ -2196,12 +2463,17 @@
               <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
                   <div class="font-bold text-vk-plum-deep">${cls ? `${cls.title} • ${cls.subject}` : 'Course'}</div>
-                  <div class="text-[11px] text-gray-500">${p.billing_month} • ${p.payment_mode || 'UPI'} • ${isPaid ? 'Paid on ' + paidDt : 'Payment Pending'}</div>
+                  <div class="text-[11px] text-gray-500">${p.billing_month} • ${p.payment_mode || 'UPI'}${Number(p.billable_hours || 0) > 0 ? (() => {
+                    const taken = app.sessions.filter(s => s.class_id === p.class_id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(p.billing_month)).length;
+                    const paidC = Number(p.billable_hours || 0);
+                    const leftC = Math.max(0, taken - paidC);
+                    return ` • <strong class="text-vk-plum">${paidC}${taken ? '/' + taken : ''} classes paid</strong>${leftC ? ` (${leftC} left)` : ''}`;
+                  })() : ''} • ${isPaid ? 'Paid on ' + paidDt : 'Payment Pending'}</div>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="font-bold text-sm text-vk-plum-deep">₹${Number(p.amount_inr || 0).toLocaleString('en-IN')}</span>
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${isPaid ? 'Paid' : 'Pending'}</span>
-                  ${isPaid ? `<button type="button" data-download-receipt="${p.id}" class="px-3 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold hover-vk-plum">Receipt</button>` : ''}
+                  ${isPaid ? `<button type="button" data-download-receipt="${p.id}" class="px-3 py-1 rounded-full bg-vk-plum text-white text-[11px] font-semibold hover-vk-plum">Receipt</button>` : `<button type="button" data-fp-part="${p.id}" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-100">+ Part Pay</button>`}
                   <button type="button" data-fp-toggle="${p.id}" data-fp-status="${isPaid ? 'pending' : 'paid'}" class="px-3 py-1 rounded-full border border-vk bg-vk-bg text-[11px] font-semibold text-vk-plum-deep hover:bg-vk-soft">
                     ${isPaid ? 'Mark Pending' : 'Mark Paid'}
                   </button>
@@ -2223,6 +2495,33 @@
           loadAllData();
         });
       });
+
+      listEl.querySelectorAll('[data-fp-part]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const p = app.payments.find(x => x.id === btn.dataset.fpPart);
+          if (!p) return;
+          const clsObj = app.classes.find(c => c.id === p.class_id);
+          const addClsStr = prompt(`Current: ${Number(p.billable_hours || 0)} classes paid (₹${Number(p.amount_inr || 0)}).\nEnter additional CLASSES paid now (or leave 0 to enter ₹ directly):`, '0');
+          if (addClsStr === null) return;
+          const addCls = Math.max(0, Number(addClsStr) || 0);
+          const suggestedAmt = addCls > 0 && clsObj ? Math.round(addCls * Number(clsObj.hourly_rate || 0)) : '';
+          const addStr = prompt(`Enter additional installment amount received (₹):`, String(suggestedAmt));
+          const addAmt = Number(addStr);
+          if (!addAmt || addAmt <= 0) return;
+          const newTotal = Number(p.amount_inr || 0) + addAmt;
+          const newClassesPaid = Number(p.billable_hours || 0) + addCls;
+          const markFull = confirm(`New total: ${newClassesPaid ? newClassesPaid + ' classes • ' : ''}₹${newTotal.toLocaleString('en-IN')}.\n\nTap OK to mark as FULLY PAID (unlocks Receipt), or Cancel to keep as Partial/Pending.`);
+          const { error } = await sb.from('fee_payments').update({
+            amount_inr: newTotal,
+            billable_hours: newClassesPaid,
+            status: markFull ? 'paid' : 'pending',
+            paid_at: markFull ? new Date().toISOString() : null
+          }).eq('id', p.id);
+          if (error) { showToast('Update failed: ' + error.message, 'amber'); return; }
+          showToast(markFull ? `Updated to ₹${newTotal.toLocaleString('en-IN')} & marked Paid!` : `Added ₹${addAmt.toLocaleString('en-IN')} (Total: ₹${newTotal.toLocaleString('en-IN')}, still Pending).`, 'green');
+          loadAllData();
+        });
+      });
     }
 
     document.getElementById('btn-record-feepaid').addEventListener('click', async () => {
@@ -2235,12 +2534,19 @@
         showToast('Select course, month, and amount', 'amber');
         return;
       }
+      const classesPaidInput = Math.max(0, Number(document.getElementById('fp-classes-input')?.value) || 0);
+      const isPartialAdd = document.getElementById('fp-partial-check')?.checked;
+      const existingPay = app.payments.find(p => p.class_id === class_id && p.billing_month === billing_month);
+      const finalAmount = (isPartialAdd && existingPay) ? (Number(existingPay.amount_inr || 0) + amount_inr) : amount_inr;
+      const finalClassesPaid = (isPartialAdd && existingPay) ? (Number(existingPay.billable_hours || 0) + classesPaidInput) : classesPaidInput;
       const { error } = await sb.from('fee_payments').upsert({
-        class_id, billing_month, plan: 'monthly', billable_hours: 0, amount_inr,
+        class_id, billing_month, plan: 'monthly', billable_hours: finalClassesPaid, amount_inr: finalAmount,
         status, payment_mode, paid_at: status === 'paid' ? new Date().toISOString() : null
       }, { onConflict: 'class_id,billing_month' });
+      if (document.getElementById('fp-partial-check')) document.getElementById('fp-partial-check').checked = false;
       if (error) { showToast('Save failed: ' + error.message, 'amber'); return; }
       document.getElementById('fp-amount-input').value = '';
+      if (document.getElementById('fp-classes-input')) document.getElementById('fp-classes-input').value = '';
       showToast('Fee payment saved!', 'green');
       loadAllData();
     });
@@ -2817,6 +3123,364 @@
       } catch {
         prompt('Copy sign-up link:', link);
       }
+    });
+
+    // ---------- HOME TUITION PARENT SIGNATURE PAD ----------
+    let hsActiveSession = null;
+    let hsActiveClass = null;
+    let hsHasDrawn = false;
+    let hsDrawing = false;
+
+    const hsCanvas = document.getElementById('hs-canvas');
+    const hsCtx = hsCanvas.getContext('2d');
+    hsCtx.lineWidth = 2.6;
+    hsCtx.lineCap = 'round';
+    hsCtx.lineJoin = 'round';
+    hsCtx.strokeStyle = '#3B0A22';
+
+    function getCanvasPos(e) {
+      const rect = hsCanvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return {
+        x: (pt.clientX - rect.left) * (hsCanvas.width / rect.width),
+        y: (pt.clientY - rect.top) * (hsCanvas.height / rect.height)
+      };
+    }
+    function hsStart(e) {
+      e.preventDefault();
+      hsDrawing = true;
+      hsHasDrawn = true;
+      const p = getCanvasPos(e);
+      hsCtx.beginPath();
+      hsCtx.moveTo(p.x, p.y);
+    }
+    function hsMove(e) {
+      if (!hsDrawing) return;
+      e.preventDefault();
+      const p = getCanvasPos(e);
+      hsCtx.lineTo(p.x, p.y);
+      hsCtx.stroke();
+    }
+    function hsEnd() { hsDrawing = false; }
+
+    hsCanvas.addEventListener('mousedown', hsStart);
+    hsCanvas.addEventListener('mousemove', hsMove);
+    window.addEventListener('mouseup', hsEnd);
+    hsCanvas.addEventListener('touchstart', hsStart, { passive: false });
+    hsCanvas.addEventListener('touchmove', hsMove, { passive: false });
+    hsCanvas.addEventListener('touchend', hsEnd);
+
+    function clearHomeSignPad() {
+      hsCtx.clearRect(0, 0, hsCanvas.width, hsCanvas.height);
+      hsHasDrawn = false;
+    }
+    document.getElementById('btn-hs-clear').addEventListener('click', clearHomeSignPad);
+
+    function openHomeSignModal(cls, live) {
+      hsActiveClass = cls;
+      hsActiveSession = live;
+      clearHomeSignPad();
+      document.getElementById('hs-topic-input').value = '';
+      const startDt = new Date(live.tutor_start || live.created_at);
+      const endDt = new Date();
+      const durSec = Math.max(60, Math.round((endDt - startDt) / 1000));
+      const t1 = startDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const t2 = endDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const dStr = endDt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      document.getElementById('hs-meta').textContent = `${cls.title} • ${cls.subject} (${cls.grade})`;
+      document.getElementById('hs-time-box').textContent = `${dStr} • ${t1} – ${t2} (${fmtDuration(durSec)})`;
+      document.getElementById('modal-home-sign').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    document.getElementById('btn-hs-save').addEventListener('click', async () => {
+      if (!hsActiveSession || !hsActiveClass) return;
+      if (!hsHasDrawn) { showToast('Please ask the parent to sign inside the box first.', 'amber'); return; }
+      const endDt = new Date();
+      const endIso = endDt.toISOString();
+      const startIso = hsActiveSession.tutor_start || hsActiveSession.created_at;
+      const startDt = new Date(startIso);
+      const durSec = Math.max(60, Math.round((endDt - startDt) / 1000));
+      const t1 = startDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const t2 = endDt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      const topic = document.getElementById('hs-topic-input').value.trim() || 'Home Tuition Session';
+      const sigDataUrl = hsCanvas.toDataURL('image/png');
+
+      const { error: sErr } = await sb.from('sessions').update({
+        tutor_end: endIso,
+        student_start: startIso,
+        student_end: endIso,
+        tutor_sec: durSec,
+        student_sec: durSec,
+        topic,
+        status: 'verified'
+      }).eq('id', hsActiveSession.id);
+      if (sErr) { showToast('Could not save attendance: ' + sErr.message, 'amber'); return; }
+
+      await sb.from('attachments').insert({
+        class_id: hsActiveClass.id,
+        uploaded_by: app.user.id,
+        kind: 'note',
+        title: `${t1} – ${t2} (${fmtDuration(durSec)})`,
+        description: '__sig__' + hsActiveSession.id,
+        external_url: sigDataUrl
+      });
+
+      document.getElementById('modal-home-sign').classList.add('hidden');
+      showToast('Parent-signed attendance saved!', 'green');
+      loadAllData();
+    });
+
+    // ---------- TUTOR MEET LINK BOX & TRACKED MEET OPENS ----------
+    async function logMeetOpenAndLaunch(cls, urlStr) {
+      if (!cls || !urlStr) { showToast('Paste and save a Google Meet link first.', 'amber'); return; }
+      const cleanUrl = /^https?:\/\//i.test(urlStr) ? urlStr : ('https://' + urlStr);
+      window.open(cleanUrl, '_blank', 'noopener,noreferrer');
+      if (app.profile && app.profile.role !== 'student') {
+        await sb.from('attachments').insert({
+          class_id: cls.id,
+          uploaded_by: app.user.id,
+          kind: 'note',
+          title: 'Meet Link Opened',
+          description: '__meet_open__',
+          external_url: cleanUrl
+        });
+        loadAllData();
+      }
+    }
+
+    document.getElementById('btn-save-tutor-meet').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      if (!cls) return;
+      let urlVal = document.getElementById('tutor-meet-input').value.trim();
+      if (urlVal && !/^https?:\/\//i.test(urlVal)) urlVal = 'https://' + urlVal;
+      const { error } = await sb.from('classes').update({ meet_url: urlVal }).eq('id', cls.id);
+      if (error) { showToast('Could not save Meet link: ' + error.message, 'amber'); return; }
+      showToast('Meet link saved!', 'green');
+      loadAllData();
+    });
+
+    document.getElementById('btn-open-tutor-meet').addEventListener('click', async () => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      if (!cls) return;
+      const typed = document.getElementById('tutor-meet-input').value.trim();
+      const urlVal = typed || cls.meet_url || '';
+      if (typed && typed !== cls.meet_url) {
+        const cleanUrl = /^https?:\/\//i.test(typed) ? typed : ('https://' + typed);
+        await sb.from('classes').update({ meet_url: cleanUrl }).eq('id', cls.id);
+      }
+      await logMeetOpenAndLaunch(cls, urlVal);
+    });
+
+    document.getElementById('btn-meet-link').addEventListener('click', (e) => {
+      const cls = app.classes.find(c => c.id === app.activeClassId);
+      if (!cls || !cls.meet_url) return;
+      if (app.profile && app.profile.role !== 'student') {
+        e.preventDefault();
+        logMeetOpenAndLaunch(cls, cls.meet_url);
+      }
+    });
+
+    // ---------- ADMIN SEND OFFICIAL NOTE / PDF LINK ----------
+    document.getElementById('btn-open-admin-note').addEventListener('click', () => {
+      const sel = document.getElementById('an-target-select');
+      const grades = [...new Set(app.classes.map(c => c.grade).filter(Boolean))].sort();
+      const gradeOpts = grades.map(gr => `<option value="grade::${gr}">All ${gr} Courses (${app.classes.filter(c => c.grade === gr).length})</option>`).join('');
+      const courseOpts = app.classes.map(c => `<option value="course::${c.id}">${c.title} — ${c.subject} (${c.grade})</option>`).join('');
+      sel.innerHTML = `<optgroup label="Broadcast to Whole Class">${gradeOpts || '<option disabled>No classes yet</option>'}</optgroup><optgroup label="Single Student / Course">${courseOpts || '<option disabled>No courses yet</option>'}</optgroup>`;
+      document.getElementById('an-title').value = '';
+      document.getElementById('an-url').value = '';
+      document.getElementById('an-desc').value = '';
+      document.getElementById('modal-admin-note').classList.remove('hidden');
+      lucide.createIcons();
+    });
+
+    document.getElementById('btn-an-send').addEventListener('click', async () => {
+      const targetVal = document.getElementById('an-target-select').value;
+      const title = document.getElementById('an-title').value.trim();
+      let url = document.getElementById('an-url').value.trim();
+      const desc = document.getElementById('an-desc').value.trim();
+      if (!targetVal || !title) { showToast('Enter a title and choose a recipient.', 'amber'); return; }
+      if (!url && !desc) { showToast('Paste a PDF/Drive link or write a short note.', 'amber'); return; }
+      if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+      let targetClassIds = [];
+      if (targetVal.startsWith('grade::')) {
+        const gr = targetVal.slice(7);
+        targetClassIds = app.classes.filter(c => c.grade === gr).map(c => c.id);
+      } else if (targetVal.startsWith('course::')) {
+        targetClassIds = [targetVal.slice(8)];
+      }
+      if (!targetClassIds.length) { showToast('No matching courses found.', 'amber'); return; }
+
+      const rows = targetClassIds.map(cid => ({
+        class_id: cid,
+        uploaded_by: app.user.id,
+        kind: 'note',
+        title,
+        description: desc || null,
+        external_url: url || null
+      }));
+      const { error } = await sb.from('attachments').insert(rows);
+      if (error) { showToast('Could not send note: ' + error.message, 'amber'); return; }
+      document.getElementById('modal-admin-note').classList.add('hidden');
+      showToast(`Official note sent to ${rows.length} course(s)!`, 'green');
+      loadAllData();
+    });
+
+    // ---------- MONTHLY PARENT PROGRESS REPORT (LETTER-PAD PDF + WA SHARE) ----------
+    function buildStudentMonthStats(groupKey) {
+      const g = (app.studentGroupsByKey || {})[groupKey];
+      if (!g) return null;
+      const curMo = new Date().toISOString().slice(0, 7);
+      const moLabel = new Date(curMo + '-01').toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      const studentIds = new Set();
+      g.courses.forEach(c => app.classMembers.filter(m => m.class_id === c.id).forEach(m => studentIds.add(m.student_id)));
+      const rows = g.courses.map(c => {
+        const sess = app.sessions.filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(curMo));
+        const hrs = sess.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+        const tutor = app.profilesById[c.teacher_id];
+        return { subject: c.subject, grade: c.grade, tutor: tutor ? tutor.full_name : 'Tutor', classesDone: sess.length, target: c.monthly_target || 12, hrs };
+      });
+      const attempts = (app.quizAttempts || []).filter(a => studentIds.has(a.student_id) && String(a.created_at || '').startsWith(curMo));
+      const quizAvg = attempts.length
+        ? Math.round(attempts.reduce((s, a) => s + ((a.score / Math.max(1, a.total)) * 100), 0) / attempts.length)
+        : null;
+      const totalClasses = rows.reduce((s, r) => s + r.classesDone, 0);
+      const totalHrs = rows.reduce((s, r) => s + r.hrs, 0);
+      const parentPhone = g.courses.map(c => c.parent_phone).find(Boolean) || '';
+      return { g, curMo, moLabel, rows, attemptsCount: attempts.length, quizAvg, totalClasses, totalHrs, parentPhone };
+    }
+
+    function openMonthlyProgressReport(groupKey) {
+      const st = buildStudentMonthStats(groupKey);
+      if (!st) return;
+      const remark = prompt(`Optional Tutor/Admin Remark for ${st.g.name}'s ${st.moLabel} Report:`, 'Consistent attendance and steady improvement in concept clarity.');
+      if (remark === null) return;
+      const logoUrl = new URL('./logo.png', window.location.href).href;
+      const reportHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Progress Report - ${st.g.name} (${st.moLabel})</title>
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #2d1220; background: #faf5f7; margin: 0; padding: 24px; }
+  .sheet { max-width: 720px; margin: 0 auto; background: #fff; border: 1.5px solid #e6cfd9; border-radius: 14px; padding: 32px 36px; box-shadow: 0 8px 30px rgba(122,31,77,0.08); }
+  .hdr { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #7A1F4D; padding-bottom: 16px; margin-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1px solid #e6cfd9; }
+  .brand h1 { margin: 0; font-size: 20px; color: #7A1F4D; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: #6b4c5c; }
+  .contact { text-align: right; font-size: 11.5px; color: #555; line-height: 1.5; }
+  .title { text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 1px; color: #7A1F4D; text-transform: uppercase; margin: 14px 0 18px; }
+  .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #fdf6f9; border: 1px solid #f0dbe5; border-radius: 10px; padding: 12px 16px; font-size: 13px; margin-bottom: 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  .kpi { border: 1px solid #e6cfd9; border-radius: 10px; padding: 12px; text-align: center; }
+  .kpi .lbl { font-size: 11px; color: #6b4c5c; text-transform: uppercase; }
+  .kpi .val { font-size: 20px; font-weight: 800; color: #7A1F4D; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
+  th { background: #7A1F4D; color: #fff; text-align: left; padding: 9px 12px; }
+  td { border-bottom: 1px solid #eee; padding: 9px 12px; }
+  .remark { background: #f3faf6; border: 1px solid #b7e4c7; border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 24px; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 24px; font-size: 12px; color: #555; }
+  .sign { text-align: right; }
+  .sign .nm { font-weight: 700; color: #7A1F4D; font-size: 13px; margin-top: 24px; }
+  .actions { text-align: center; margin-top: 18px; }
+  .btn { background: #7A1F4D; color: #fff; border: none; padding: 10px 22px; border-radius: 999px; font-weight: 700; cursor: pointer; font-size: 13px; }
+  @media print { body { background: #fff; padding: 0; } .sheet { border: none; box-shadow: none; } .actions { display: none; } }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="hdr">
+      <div class="brand">
+        <img src="${logoUrl}" alt="VidyaKalvi Academy" />
+        <div>
+          <h1>VidyaKalvi Academy</h1>
+          <p>From Dizee Doodle • Learn • Grow • Excel</p>
+        </div>
+      </div>
+      <div class="contact">
+        Chennai, Tamil Nadu<br/>
+        WhatsApp: +91 93606 78227<br/>
+        vidyakalviacademy@gmail.com
+      </div>
+    </div>
+    <div class="title">Monthly Student Progress Report — ${st.moLabel}</div>
+    <div class="meta">
+      <div><strong>Student:</strong> ${st.g.name}</div>
+      <div><strong>Class / Grade:</strong> ${st.rows[0]?.grade || ''}</div>
+      <div><strong>Report Date:</strong> ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Classes Attended</div><div class="val">${st.totalClasses}</div></div>
+      <div class="kpi"><div class="lbl">Verified Hours</div><div class="val">${st.totalHrs.toFixed(1)} hrs</div></div>
+      <div class="kpi"><div class="lbl">Unit Quiz Avg</div><div class="val">${st.quizAvg !== null ? st.quizAvg + '%' : '—'}</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Subject</th><th>Tutor</th><th>Classes (Done / Target)</th><th>Verified Hours</th></tr></thead>
+      <tbody>
+        ${st.rows.map(r => `<tr><td><strong>${r.subject}</strong></td><td>${r.tutor}</td><td>${r.classesDone} / ${r.target}</td><td>${r.hrs.toFixed(1)} hrs</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="remark"><strong>Academy &amp; Tutor Remarks:</strong> ${remark || 'Good progress this month.'}</div>
+    <div class="foot">
+      <div>Generated via VidyaKalvi Academy Portal</div>
+      <div class="sign">
+        <div class="nm">Surya Prakash R</div>
+        <div>Authorised Signatory • VidyaKalvi Academy</div>
+      </div>
+    </div>
+  </div>
+  <div class="actions"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+</body>
+</html>`;
+      const w = window.open('', '_blank');
+      if (w) { w.document.write(reportHtml); w.document.close(); }
+      else showToast('Pop-up blocked — allow pop-ups to print the report.', 'amber');
+    }
+
+    function shareMonthlyProgressWA(groupKey) {
+      const st = buildStudentMonthStats(groupKey);
+      if (!st) return;
+      const lines = [
+        `*VidyaKalvi Academy — ${st.moLabel} Progress Summary*`,
+        `Student: *${st.g.name}*`,
+        `Total Classes: *${st.totalClasses}* (${st.totalHrs.toFixed(1)} verified hrs)`,
+        st.quizAvg !== null ? `Weekly Unit Quiz Avg: *${st.quizAvg}%* (${st.attemptsCount} quiz(zes))` : '',
+        '',
+        ...st.rows.map(r => `• ${r.subject}: ${r.classesDone}/${r.target} classes (${r.hrs.toFixed(1)} hrs)`),
+        '',
+        `Thank you for learning with VidyaKalvi Academy!`
+      ].filter(Boolean).join('\n');
+      const waHref = st.parentPhone
+        ? `https://wa.me/${cleanPhone(st.parentPhone)}?text=${encodeURIComponent(lines)}`
+        : `https://wa.me/?text=${encodeURIComponent(lines)}`;
+      window.open(waHref, '_blank', 'noopener,noreferrer');
+    }
+
+    function updateFpClassesHint() {
+      const cid = document.getElementById('fp-course-select')?.value;
+      const mo = document.getElementById('fp-month-input')?.value || new Date().toISOString().slice(0, 7);
+      const cls = app.classes.find(c => c.id === cid);
+      const hintEl = document.getElementById('fp-classes-hint');
+      if (!cls || !hintEl) return;
+      const taken = app.sessions.filter(s => s.class_id === cid && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(mo)).length;
+      const entered = Math.max(0, Number(document.getElementById('fp-classes-input')?.value) || 0);
+      const left = Math.max(0, taken - entered);
+      hintEl.textContent = `${cls.subject} (${mo}): ${taken} class(es) taken • Rate: ₹${cls.hourly_rate || 0}/class` + (entered ? ` • Paying for ${entered} (${left} remaining)` : '');
+    }
+    ['fp-course-select', 'fp-month-input'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', updateFpClassesHint);
+    });
+    document.getElementById('fp-classes-input')?.addEventListener('input', () => {
+      const cid = document.getElementById('fp-course-select')?.value;
+      const cls = app.classes.find(c => c.id === cid);
+      const entered = Math.max(0, Number(document.getElementById('fp-classes-input').value) || 0);
+      if (cls && entered > 0 && Number(cls.hourly_rate || 0) > 0) {
+        document.getElementById('fp-amount-input').value = Math.round(entered * Number(cls.hourly_rate));
+      }
+      updateFpClassesHint();
     });
 
     initAuth();
