@@ -238,7 +238,7 @@
         <div class="bg-white border-t border-vk px-3.5 sm:px-5 pt-2.5 pb-4 shrink-0" style="padding-bottom: max(1rem, env(safe-area-inset-bottom));">
           <div class="space-y-2">
             <div class="flex items-center gap-2">
-              <input id="quick-msg-input" type="text" placeholder="Ask a quick doubt or send a message..." class="flex-1 min-w-0 px-3.5 py-2 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300" />
+              <input id="quick-msg-input" type="text" placeholder="Ask a quick doubt or send a message (auto-clears in 30 days)..." class="flex-1 min-w-0 px-3.5 py-2 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:ring-2 focus:ring-pink-300" />
               <button id="btn-send-quick-msg" type="button" class="px-3.5 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum shrink-0">Send</button>
             </div>
             <div id="teacher-composer" class="space-y-2">
@@ -954,13 +954,23 @@
           <input id="qz-subject" type="text" placeholder="Subject (e.g., Science)" class="px-3 py-2 bg-white border border-vk rounded-xl" />
           <input id="qz-unit" type="text" placeholder="Unit (e.g., Unit 1: Motion)" class="px-3 py-2 bg-white border border-vk rounded-xl" />
         </div>
+        <div class="p-2.5 rounded-xl bg-white border border-vk space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="text-[11px] font-bold text-vk-plum-deep">1-Tap Auto AI Quiz (Free Gemini Key — saved only on your device)</span>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-vk-plum underline">Get Free Key</a>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="qz-ai-key" type="password" placeholder="Paste free Gemini API key once (AIza...)" class="flex-1 min-w-0 px-3 py-1.5 bg-vk-bg border border-vk rounded-xl text-[11px]" />
+            <button id="btn-save-ai-key" type="button" class="px-3 py-1.5 rounded-xl bg-vk-soft border border-vk text-vk-plum-deep text-[11px] font-semibold hover:bg-pink-100 shrink-0">Save Key</button>
+          </div>
+        </div>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-copy-ai-quiz-prompt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Copy 20-Qn AI Prompt
+          <button id="btn-auto-gen-quiz" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-vk-plum text-white text-xs font-bold hover-vk-plum shadow-sm">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Auto-Generate 20-Qn Quiz
           </button>
-          <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-vk text-vk-plum-deep text-xs font-semibold hover:bg-vk-soft">
-            Open Free Gemini
-          </a>
+          <button id="btn-copy-ai-quiz-prompt" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-vk text-vk-plum-deep text-xs font-semibold hover:bg-vk-soft">
+            Copy Prompt (Manual)
+          </button>
         </div>
         <textarea id="qz-raw-input" rows="4" placeholder='Paste the 20 MCQs here (JSON array from the prompt OR numbered format like "1. Question? A) ... B) ... C) ... D) ... Answer: A")' class="w-full p-2.5 bg-white border border-vk rounded-xl text-[11px] font-mono"></textarea>
         <div id="qz-parse-status" class="text-[11px] font-semibold text-gray-500">0 questions detected</div>
@@ -1106,6 +1116,7 @@
       document.getElementById('header-role-sub').textContent = prof.role === 'admin' ? 'Admin Control Center' : prof.role === 'teacher' ? 'Teacher Portal' : 'Parent / Student Portal';
       document.getElementById('btn-add-admin').classList.toggle('hidden', prof.role !== 'admin');
 
+      if (prof.role === 'admin') { purgeOldChats30Days().catch(() => {}); }
       await loadAllData();
       if (app.pollInterval) clearInterval(app.pollInterval);
       app.pollInterval = setInterval(loadAllData, 15000);
@@ -1207,7 +1218,10 @@
               ${live ? '<span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white absolute -bottom-0.5 -right-0.5 live-dot"></span>' : ''}
             </div>
             <div class="min-w-0 flex-1">
-              <div class="font-semibold text-xs sm:text-sm text-vk-plum-deep truncate">${title}</div>
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-semibold text-xs sm:text-sm text-vk-plum-deep truncate">${title}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${c.delivery_mode === 'home' ? 'bg-amber-50 text-amber-800 border border-amber-200' : (c.delivery_mode === 'online_group' || c.class_type === 'batch' ? 'bg-purple-50 text-purple-800 border border-purple-200' : 'bg-blue-50 text-blue-800 border border-blue-200')}">${c.delivery_mode === 'home' ? 'Home Tuition' : (c.delivery_mode === 'online_group' || c.class_type === 'batch' ? 'Online Group' : 'Online 1-on-1')}</span>
+              </div>
               <div class="text-[11px] text-vk-plum truncate">${c.grade} • ${c.subject}${c.schedule_text ? ` • ${c.schedule_text}` : ''}</div>
               <div class="text-[11px] ${live ? 'text-emerald-700 font-semibold' : 'text-gray-400'} truncate">${live ? 'Class Live Now' : `${doneCount}/${c.monthly_target} classes this month`}</div>
             </div>
@@ -1382,8 +1396,9 @@
           }
           // Skip internal signature and Meet-open tracking records
           if (String(item.description || '').startsWith('__sig__') || item.description === '__meet_open__') return '';
-          // Attachment or Quick Doubt Message
+          // Attachment or Quick Doubt Message (auto-expires after 30 days; notes/PDF links stay permanent)
           if (item.description === '__msg__') {
+            if ((Date.now() - new Date(item.created_at).getTime()) > 30 * 86400000) return '';
             const sender = app.profilesById[item.uploaded_by];
             const isMine = item.uploaded_by === app.user?.id;
             return `
@@ -2080,8 +2095,6 @@
           const finalStatus = flags.length ? 'flagged' : 'verified';
           const { error } = await sb.from('sessions').update({
             student_end: nowIso,
-            tutor_sec: tutorSec,
-            student_sec: studentSec,
             status: finalStatus,
             flag_reason: flags.length ? flags.join(' • ') : (live.flag_reason || null)
           }).eq('id', live.id);
@@ -2314,11 +2327,16 @@
       document.getElementById(id).addEventListener('input', renderFeeCalculator);
     });
     document.getElementById('btn-copy-wa').addEventListener('click', () => copyText(document.getElementById('wa-preview-box').textContent));
+    async function purgeOldChats30Days() {
+      const cutoff30 = new Date(Date.now() - 30 * 86400000).toISOString();
+      await sb.from('attachments').delete().eq('description', '__msg__').lt('created_at', cutoff30);
+    }
     document.getElementById('btn-run-cleanup').addEventListener('click', async () => {
       const r1 = await sb.rpc('cleanup_expired_homework_records');
       const r2 = await sb.rpc('auto_close_stale_sessions');
+      await purgeOldChats30Days();
       if (r1.error || r2.error) { showToast('Cleanup error: ' + (r1.error?.message || r2.error?.message), 'amber'); return; }
-      showToast('7-day cleanup & 5-min auto-close executed!', 'green');
+      showToast('7-day HW, 30-day chats & 5-min auto-close cleaned! (Notes kept)', 'green');
       loadAllData();
     });
     document.getElementById('btn-export-csv').addEventListener('click', () => {
@@ -3210,8 +3228,6 @@
         tutor_end: endIso,
         student_start: startIso,
         student_end: endIso,
-        tutor_sec: durSec,
-        student_sec: durSec,
         topic,
         status: 'verified'
       }).eq('id', hsActiveSession.id);
@@ -3481,6 +3497,60 @@
         document.getElementById('fp-amount-input').value = Math.round(entered * Number(cls.hourly_rate));
       }
       updateFpClassesHint();
+    });
+
+    // ---------- 1-TAP AUTO AI QUIZ GENERATOR (GEMINI FREE TIER) ----------
+    const savedAiKey = localStorage.getItem('vk_gemini_api_key') || '';
+    if (savedAiKey && document.getElementById('qz-ai-key')) {
+      document.getElementById('qz-ai-key').value = savedAiKey;
+    }
+    document.getElementById('btn-save-ai-key')?.addEventListener('click', () => {
+      const k = document.getElementById('qz-ai-key').value.trim();
+      if (!k) { localStorage.removeItem('vk_gemini_api_key'); showToast('AI key cleared.', 'amber'); return; }
+      localStorage.setItem('vk_gemini_api_key', k);
+      showToast('Free Gemini AI key saved on this device!', 'green');
+    });
+
+    document.getElementById('btn-auto-gen-quiz')?.addEventListener('click', async () => {
+      const key = (document.getElementById('qz-ai-key').value || localStorage.getItem('vk_gemini_api_key') || '').trim();
+      const grade = document.getElementById('qz-grade').value;
+      const subj = document.getElementById('qz-subject').value.trim();
+      const unit = document.getElementById('qz-unit').value.trim();
+      if (!key) { showToast('Paste your free Gemini API key above once (tap "Get Free Key").', 'amber'); return; }
+      if (!subj || !unit) { showToast('Enter Subject and Unit name first.', 'amber'); return; }
+      localStorage.setItem('vk_gemini_api_key', key);
+
+      const btn = document.getElementById('btn-auto-gen-quiz');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.textContent = 'Generating 20 MCQs...';
+      try {
+        const promptText = `Create exactly 20 age-appropriate multiple choice questions for Indian school students in ${grade}, Subject: ${subj}, Unit/Chapter: ${unit}. Return a JSON array of 20 objects, each with keys: "q" (string), "options" (array of 4 strings), and "answer" (integer 0, 1, 2, or 3 representing the correct option index).`;
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error?.message || ('API error ' + resp.status));
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = parseQuizQuestions(txt);
+        if (!parsed.length) throw new Error('No questions returned. Try again.');
+        document.getElementById('qz-raw-input').value = JSON.stringify(parsed, null, 2);
+        const statusEl = document.getElementById('qz-parse-status');
+        statusEl.textContent = `${parsed.length} question(s) detected — ready to publish!`;
+        statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+        showToast(`Generated ${parsed.length} questions! Tap Publish Unit Quiz.`, 'green');
+      } catch (err) {
+        showToast('AI generate failed: ' + err.message, 'amber');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+        lucide.createIcons();
+      }
     });
 
     initAuth();
