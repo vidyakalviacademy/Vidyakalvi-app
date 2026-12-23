@@ -133,16 +133,16 @@
   </div>
 
   <!-- TOP HEADER -->
-  <header class="bg-white border-b border-vk px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
-    <div class="flex items-center gap-2.5 min-w-0">
+  <header class="bg-white border-b border-vk px-3 sm:px-5 py-2 sm:py-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 shrink-0 z-20">
+    <div class="flex items-center gap-2.5 min-w-0 flex-1">
       <img src="logo.png" alt="VidyaKalvi Academy" class="w-9 h-9 rounded-xl object-contain shrink-0 border border-vk" />
-      <div class="leading-tight truncate">
-        <div class="font-bold text-sm sm:text-base text-vk-plum-deep truncate">VidyaKalvi Academy</div>
+      <div class="leading-tight min-w-0">
+        <div class="font-bold text-sm sm:text-base text-vk-plum-deep whitespace-nowrap">VidyaKalvi Academy</div>
         <div id="header-role-sub" class="text-[11px] text-vk-plum font-medium truncate">Class Tracker</div>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0 pt-1.5 sm:pt-0 border-t sm:border-t-0 border-pink-50">
       <div class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-vk-soft border border-vk text-xs font-semibold text-vk-plum-deep">
         <span id="header-user-avatar" class="w-5 h-5 rounded-full bg-vk-plum text-white text-[10px] flex items-center justify-center font-bold shrink-0">VK</span>
         <span id="header-user-name" class="hidden sm:inline">Loading...</span>
@@ -156,6 +156,12 @@
       <button id="btn-open-quizzes" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100" title="Weekly Unit Quizzes">
         <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-vk-plum"></i> <span class="hidden sm:inline">Quizzes</span>
       </button>
+      <a id="btn-academy-wa" href="https://wa.me/919360678227?text=Hi%20VidyaKalvi%20Academy!" target="_blank" rel="noopener noreferrer" class="p-2 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 inline-flex items-center justify-center shrink-0" title="WhatsApp VidyaKalvi Academy (+91 93606 78227)">
+        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+      </a>
+      <a id="btn-academy-call" href="tel:+919360678227" class="p-2 rounded-full border border-vk bg-vk-soft text-vk-plum hover:bg-pink-100 inline-flex items-center justify-center shrink-0" title="Call VidyaKalvi Academy (+91 93606 78227)">
+        <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+      </a>
       <button id="btn-refresh" type="button" class="p-2 rounded-full border border-vk bg-white text-vk-plum-deep hover:bg-vk-soft" title="Refresh">
         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
       </button>
@@ -384,9 +390,13 @@
 
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
           <div class="px-4 py-3 border-b border-vk space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-sm font-bold text-vk-plum-deep">Students &amp; Enrolled Classes</h2>
               <span class="text-[11px] text-gray-500">Tap a student to expand</span>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-vk-plum/60 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="admin-student-search" type="text" placeholder="Search student name, subject, class, or 5-digit code..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
             </div>
             <div id="admin-course-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
             <div id="admin-division-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
@@ -406,22 +416,28 @@
 
         <!-- V25/V28: TUTOR SUMMARY — CLASSES & HOURS PER STUDENT -->
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
-          <div class="px-4 py-3 border-b border-vk flex items-center justify-between gap-2">
-            <div>
-              <h2 class="font-bold text-sm text-vk-plum-deep">Tutor Summary — Classes &amp; Hours per Student</h2>
-              <p class="text-[11px] text-gray-500">Grouped by Tutor for the selected month &amp; overall</p>
+          <div class="px-4 py-3 border-b border-vk space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-bold text-sm text-vk-plum-deep">Tutor Summary — Classes &amp; Hours per Student</h2>
+                <p class="text-[11px] text-gray-500">Tap a tutor row to expand or collapse class details</p>
+              </div>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-vk-plum/60 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="admin-tutor-search" type="text" placeholder="Search tutor name, 5-digit code, or student..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
             </div>
           </div>
           <div id="admin-tutor-summary-list" class="divide-y divide-pink-50"></div>
         </div>
 
         <div class="bg-white border border-vk rounded-2xl overflow-hidden">
-          <div class="px-4 py-3 border-b border-vk flex items-center justify-between">
+          <div class="px-4 py-3 border-b border-vk flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-bold text-vk-plum-deep">Master Session Verification Log</h2>
             <span id="admin-flag-count" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0 Needs Review</span>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
+            <table class="w-full min-w-[580px] text-left text-xs">
               <thead class="bg-vk-bg text-vk-plum-deep/75 border-b border-vk">
                 <tr>
                   <th class="px-4 py-2.5 font-semibold">Date &amp; Course</th>
@@ -609,6 +625,12 @@
           <div class="px-4 py-3 border-b border-vk">
             <h2 class="text-sm font-bold text-vk-plum-deep">All Registered Profiles</h2>
           </div>
+          <div class="px-4 py-2.5 border-b border-vk bg-vk-bg/50">
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-vk-plum/60 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="admin-dir-search" type="text" placeholder="Search teacher or parent by name, email, phone, or 5-digit code..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+            </div>
+          </div>
           <div id="admin-profiles-list" class="divide-y divide-pink-50"></div>
         </div>
       </div>
@@ -717,8 +739,24 @@
             <input id="enroll-target" type="number" min="1" max="31" value="12" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1">Rate (₹/hr)</label>
-            <input id="enroll-rate" type="number" min="100" step="50" value="500" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+            <label class="block text-xs font-semibold mb-1">Fee Basis</label>
+            <select id="enroll-fee-basis" class="w-full px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="hourly">Per Hour (/hr)</option>
+              <option value="monthly">Fixed Monthly (/mo)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 items-end">
+          <div>
+            <label id="lbl-enroll-parent-fee" class="block text-xs font-semibold mb-1">Parent Fee (₹/hr)</label>
+            <input id="enroll-rate" type="number" min="0" step="50" value="" placeholder="Enter fee" class="w-full px-2.5 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+          </div>
+          <div>
+            <label id="lbl-enroll-tutor-fee" class="block text-xs font-semibold mb-1">Tutor Fee (₹/hr)</label>
+            <input id="enroll-tutor-rate" type="number" min="0" step="50" value="" placeholder="Enter fee" class="w-full px-2.5 py-2 text-xs bg-vk-bg border border-vk rounded-xl font-semibold" />
+          </div>
+          <div id="enroll-commission-preview" class="px-2 py-2 rounded-xl bg-vk-bg border border-vk text-[11px] font-bold text-gray-500 text-center">
+            Enter fees
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -3882,7 +3920,7 @@
           const teacher_id = document.getElementById('enroll-teacher').value;
           const student_id = document.getElementById('enroll-student').value;
           const monthly_target = Math.max(1, Number(document.getElementById('enroll-target').value) || 12);
-          const hourly_rate = Math.max(0, Number(document.getElementById('enroll-rate').value) || 500);
+          const hourly_rate = Math.max(0, Number(document.getElementById('enroll-rate').value) || 0);
           const parent_phone = document.getElementById('enroll-phone').value.trim();
           const phone2 = (document.getElementById('enroll-phone2')?.value || '').trim();
           const dob = (document.getElementById('enroll-dob')?.value || '').trim();
@@ -3894,7 +3932,10 @@
             showToast('Please enter Student Name, Subject, and Teacher.', 'amber');
             return;
           }
-          const progress_note = serializeCourseMeta('', { phone2, dob, address });
+          const feeBasis = document.getElementById('enroll-fee-basis')?.value || 'hourly';
+          const tutorRateRaw = (document.getElementById('enroll-tutor-rate')?.value || '').trim();
+          const tutorRateVal = tutorRateRaw === '' ? '' : Math.max(0, Number(tutorRateRaw) || 0);
+          const progress_note = serializeCourseMeta('', { phone2, dob, address, feeBasis, tutorRate: tutorRateVal });
           clonedEnroll.disabled = true;
           clonedEnroll.textContent = 'Saving...';
           const payload = {
@@ -4208,8 +4249,15 @@
                   </div>
                 `;
               }
-              // v26: Parents see clean chat — never show flagged audit cards in parent chat
-              if (isStudent) return '';
+              // v32: Parents see a single clean confirmation card — no __sig__, no flags, no audit details
+              if (isStudent) {
+                return `
+                  <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2.5 max-w-md mx-auto text-xs flex items-center justify-between gap-2">
+                    <span class="font-bold text-emerald-900">✓ Class Taken</span>
+                    <span class="text-[11px] font-semibold text-emerald-800">${fmtDate(item.created_at)}</span>
+                  </div>
+                `;
+              }
               const ok = item.status === 'verified';
               const sigAtt = app.attachments.find(a => a.description === '__sig__' + item.id);
               const tStart = item.tutor_start ? new Date(item.tutor_start).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
@@ -4525,6 +4573,14 @@
             <button id="btn-open-parent-feedback" type="button" class="w-full py-2 rounded-full border border-vk bg-vk-soft text-vk-plum-deep text-xs font-semibold hover:bg-pink-100">
               Share Private Feedback with VidyaKalvi
             </button>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="tel:+919360678227" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-full border border-vk bg-white text-vk-plum-deep text-xs font-semibold hover:bg-vk-soft">
+                <i data-lucide="phone" class="w-3.5 h-3.5 text-vk-plum"></i> Call Academy
+              </a>
+              <a href="https://wa.me/919360678227?text=Hi%20VidyaKalvi%20Academy!" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100">
+                <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WA Academy
+              </a>
+            </div>
             <a href="https://wa.me/?text=${encodeURIComponent('Hi! We have been taking classes with VidyaKalvi Academy (From Dizee Doodle) and really like their tutors and transparent tracking. You can reach them on WhatsApp at +91 93606 78227 or visit https://vidyakalvi.netlify.app')}" target="_blank" rel="noopener noreferrer" class="block text-center w-full py-2 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
               Refer a Friend on WhatsApp
             </a>
@@ -4954,6 +5010,639 @@
           document.getElementById(b.dataset.closeModal).classList.add('hidden');
         });
       });
+    })();
+
+  
+    // =========================================================================
+    // VIDYAKALVI ACADEMY PWA — V29 CODES, SEARCH & COLLAPSIBLE TUTOR DROPDOWNS
+    // =========================================================================
+    (function initVidyaKalviV29() {
+      // Deterministic 5-digit code (10000-99999) derived from user/student ID (zero SQL needed)
+      window.getVk5Code = function(rawId) {
+        const s = String(rawId || '');
+        if (!s) return '00000';
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return String(10000 + (Math.abs(h) % 90000));
+      };
+
+      const v29State = {
+        studentSearch: '',
+        tutorSearch: '',
+        dirSearch: '',
+        expandedTutors: {}
+      };
+
+      // Bind live search inputs once
+      function bindSearch(id, key, onUpdate) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('input', () => {
+          v29State[key] = el.value.trim().toLowerCase();
+          onUpdate();
+        });
+      }
+
+      // Filter Students & Enrolled Classes cards live (name, subject, grade, 5-digit code)
+      function applyStudentSearchFilter() {
+        const q = v29State.studentSearch;
+        const container = document.getElementById('admin-courses-list');
+        if (!container) return;
+        container.querySelectorAll(':scope > div').forEach(card => {
+          if (!q) { card.style.display = ''; return; }
+          const txt = (card.textContent || '').toLowerCase();
+          card.style.display = txt.includes(q) ? '' : 'none';
+        });
+      }
+
+      // Filter Teachers & Parents Directory live (name, email, phone, role, 5-digit code)
+      function applyDirSearchFilter() {
+        const q = v29State.dirSearch;
+        const container = document.getElementById('admin-profiles-list');
+        if (!container) return;
+        container.querySelectorAll(':scope > div').forEach(row => {
+          if (!q) { row.style.display = ''; return; }
+          const txt = (row.textContent || '').toLowerCase();
+          row.style.display = txt.includes(q) ? '' : 'none';
+        });
+      }
+
+      // Render collapsible Tutor Summary dropdown list with 5-digit codes + live tutor search
+      function renderTutorSummaryV29() {
+        const tsEl = document.getElementById('admin-tutor-summary-list');
+        if (!tsEl) return;
+        const selMonth = (typeof getSelectedAdminMonth === 'function') ? getSelectedAdminMonth() : new Date().toISOString().slice(0, 7);
+        const q = v29State.tutorSearch;
+        const tutors = Object.values(app.profilesById || {}).filter(p => p.role === 'teacher' || p.role === 'admin');
+
+        const blocks = tutors.map(t => {
+          const tClasses = (app.classes || []).filter(c => c.teacher_id === t.id);
+          if (!tClasses.length) return '';
+          const tCode = getVk5Code(t.id);
+
+          // Check search query against tutor name, tutor 5-digit code, or any student/subject/code taught
+          const matchesTutor = !q ||
+            String(t.full_name || '').toLowerCase().includes(q) ||
+            tCode.includes(q) ||
+            tClasses.some(c =>
+              String(c.title || '').toLowerCase().includes(q) ||
+              String(c.subject || '').toLowerCase().includes(q) ||
+              String(c.grade || '').toLowerCase().includes(q) ||
+              getVk5Code(c.id).includes(q)
+            );
+          if (!matchesTutor) return '';
+
+          let moTotalCls = 0, moTotalHrs = 0, allTotalCls = 0, allTotalHrs = 0;
+          const rowsHtml = tClasses.map(c => {
+            const cCode = getVk5Code(c.id);
+            const allDone = (app.sessions || []).filter(s => s.class_id === c.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status));
+            const moDone = allDone.filter(s => String(s.created_at || '').startsWith(selMonth));
+            const moHrsNum = moDone.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+            const allHrsNum = allDone.reduce((sum, s) => sum + ((s.tutor_sec || 0) / 3600), 0);
+            moTotalCls += moDone.length;
+            moTotalHrs += moHrsNum;
+            allTotalCls += allDone.length;
+            allTotalHrs += allHrsNum;
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs py-2 border-t border-pink-50">
+                <div class="min-w-0">
+                  <span class="font-semibold text-vk-plum-deep">${c.title}</span>
+                  <span class="ml-1 px-1.5 py-0.5 rounded bg-vk-bg border border-vk text-[10px] font-mono font-bold text-vk-plum">#${cCode}</span>
+                  <span class="text-vk-plum"> — ${c.subject}</span>
+                  <span class="text-[11px] text-gray-500"> (${c.grade})</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] shrink-0">
+                  <span class="px-2 py-0.5 rounded-full bg-vk-soft text-vk-plum font-semibold">${selMonth}: ${moDone.length} cls • ${moHrsNum.toFixed(1)} hrs</span>
+                  <span class="px-2 py-0.5 rounded-full bg-vk-bg border border-vk text-gray-600">All: ${allDone.length} cls • ${allHrsNum.toFixed(1)} hrs</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          const isOpen = q ? true : !!v29State.expandedTutors[t.id];
+          return `
+            <div class="px-4 py-2.5">
+              <button type="button" data-toggle-tutor="${t.id}" class="w-full flex items-center justify-between gap-2 text-left py-1">
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-vk-plum shrink-0"></span>
+                    <span class="font-bold text-xs sm:text-sm text-vk-plum-deep truncate">${t.full_name}</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum shrink-0">#${tCode}</span>
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5 pl-3.5">
+                    ${tClasses.length} class(es) • <strong class="text-vk-plum">${moTotalCls} cls / ${moTotalHrs.toFixed(1)} hrs</strong> (${selMonth}) • All: ${allTotalHrs.toFixed(1)} hrs
+                  </div>
+                </div>
+                <span class="w-7 h-7 rounded-full bg-vk-bg border border-vk text-vk-plum-deep flex items-center justify-center text-xs font-bold shrink-0">${isOpen ? '▴' : '▾'}</span>
+              </button>
+              <div class="${isOpen ? 'block' : 'hidden'} mt-1 pl-3.5">
+                ${rowsHtml}
+              </div>
+            </div>
+          `;
+        }).filter(Boolean).join('');
+
+        tsEl.innerHTML = blocks || `<div class="p-4 text-center text-xs text-gray-400">No matching tutors found.</div>`;
+        tsEl.querySelectorAll('[data-toggle-tutor]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tid = btn.dataset.toggleTutor;
+            v29State.expandedTutors[tid] = !v29State.expandedTutors[tid];
+            renderTutorSummaryV29();
+          });
+        });
+      }
+
+      // Stamp 5-digit codes onto Students & Enrolled Classes + Directory rows
+      function stamp5DigitCodes() {
+        // Student group headers in #admin-courses-list
+        const coursesList = document.getElementById('admin-courses-list');
+        if (coursesList) {
+          coursesList.querySelectorAll('[data-toggle-student]').forEach(btn => {
+            if (btn.dataset.v29Coded === '1') return;
+            const key = btn.dataset.toggleStudent;
+            const grp = app.studentGroupsByKey && app.studentGroupsByKey[key];
+            const firstCourse = grp && grp.courses && grp.courses[0];
+            const idForCode = (grp && grp.studentId) || (firstCourse && firstCourse.id) || key;
+            const code = getVk5Code(idForCode);
+            const nameEl = btn.querySelector('.font-bold');
+            if (nameEl) {
+              const badge = document.createElement('span');
+              badge.className = 'ml-1.5 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum';
+              badge.textContent = '#' + code;
+              nameEl.appendChild(badge);
+              btn.dataset.v29Coded = '1';
+            }
+          });
+        }
+
+        // Directory rows in #admin-profiles-list
+        const profList = document.getElementById('admin-profiles-list');
+        if (profList) {
+          const profs = Object.values(app.profilesById || {});
+          profList.querySelectorAll(':scope > div').forEach((row, idx) => {
+            if (row.dataset.v29Coded === '1') return;
+            const p = profs[idx];
+            if (!p) return;
+            const nameEl = row.querySelector('.font-bold, .font-semibold');
+            if (nameEl) {
+              const badge = document.createElement('span');
+              badge.className = 'ml-1.5 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum';
+              badge.textContent = '#' + getVk5Code(p.id);
+              nameEl.appendChild(badge);
+              row.dataset.v29Coded = '1';
+            }
+          });
+        }
+      }
+
+      // Wrap renderAdmin cleanly
+      const _prevRenderAdminV28 = window.renderAdmin;
+      window.renderAdmin = function() {
+        _prevRenderAdminV28();
+        renderTutorSummaryV29();
+        stamp5DigitCodes();
+        applyStudentSearchFilter();
+        applyDirSearchFilter();
+      };
+
+      // Also stamp 5-digit code into Tutor Payouts rows
+      const _prevRenderFeePaidV28 = window.renderAdminFeePaid;
+      window.renderAdminFeePaid = function() {
+        _prevRenderFeePaidV28();
+        const el = document.getElementById('admin-tutor-payouts');
+        if (!el) return;
+        const tutors = Object.values(app.profilesById || {}).filter(p => p.role === 'teacher' || p.role === 'admin');
+        el.querySelectorAll(':scope > div').forEach((row, idx) => {
+          if (row.dataset.v29Coded === '1') return;
+          const t = tutors[idx];
+          if (!t) return;
+          const nameEl = row.querySelector('.font-bold');
+          if (nameEl) {
+            const badge = document.createElement('span');
+            badge.className = 'ml-1.5 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum';
+            badge.textContent = '#' + getVk5Code(t.id);
+            nameEl.appendChild(badge);
+            row.dataset.v29Coded = '1';
+          }
+        });
+      };
+
+      bindSearch('admin-student-search', 'studentSearch', applyStudentSearchFilter);
+      bindSearch('admin-tutor-search', 'tutorSearch', renderTutorSummaryV29);
+      bindSearch('admin-dir-search', 'dirSearch', applyDirSearchFilter);
+    })();
+
+  
+    // =========================================================================
+    // VIDYAKALVI ACADEMY PWA — V30 PARENT FEE / TUTOR FEE / COMMISSION SPLIT
+    // =========================================================================
+    (function initVidyaKalviV30() {
+      // Live Commission preview in Add Course modal
+      function updateEnrollCommissionPreview() {
+        const parentFee = Math.max(0, Number(document.getElementById('enroll-rate')?.value) || 0);
+        const tutorFee = Math.max(0, Number(document.getElementById('enroll-tutor-rate')?.value) || 0);
+        const comm = parentFee - tutorFee;
+        const el = document.getElementById('enroll-commission-preview');
+        if (!el) return;
+        el.textContent = `Commission: ₹${comm}/hr`;
+        el.className = comm >= 0
+          ? 'px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 text-center'
+          : 'px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-800 text-center';
+      }
+      document.getElementById('enroll-rate')?.addEventListener('input', updateEnrollCommissionPreview);
+      document.getElementById('enroll-tutor-rate')?.addEventListener('input', updateEnrollCommissionPreview);
+      updateEnrollCommissionPreview();
+
+      // Helper: get effective tutor rate for a course (course tutorRate -> tutor default -> 300)
+      window.getCourseTutorRate = function(cls, fallbackRate) {
+        if (cls && typeof parseCourseMeta === 'function') {
+          const { meta } = parseCourseMeta(cls);
+          if (meta && meta.tutorRate !== undefined && meta.tutorRate !== null && meta.tutorRate !== '') {
+            return Math.max(0, Number(meta.tutorRate) || 0);
+          }
+        }
+        const savedRates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+        if (cls && cls.teacher_id && savedRates[cls.teacher_id] !== undefined) {
+          return Math.max(0, Number(savedRates[cls.teacher_id]) || 0);
+        }
+        return fallbackRate !== undefined ? Number(fallbackRate) : 300;
+      };
+
+      // Enhance Admin expanded course rows with Tutor Fee (₹/hr) input + live Commission pill
+      function stampCourseFeeSplitControls() {
+        document.querySelectorAll('[data-edit-rate]').forEach(parentInp => {
+          const cid = parentInp.dataset.editRate;
+          const cls = (app.classes || []).find(c => c.id === cid);
+          if (!cls) return;
+          const parentWrap = parentInp.parentElement;
+          const rowControls = parentWrap && parentWrap.parentElement;
+          if (!rowControls || rowControls.dataset.v30Fees === '1') return;
+          rowControls.dataset.v30Fees = '1';
+
+          // Relabel parent rate pill clearly
+          const lbl = parentWrap.querySelector('span');
+          if (lbl) lbl.textContent = 'Parent ₹/hr:';
+
+          const { note, meta } = parseCourseMeta(cls);
+          const curTutorRate = getCourseTutorRate(cls, 300);
+          const curParentRate = Number(cls.hourly_rate || 0);
+          const curComm = curParentRate - curTutorRate;
+
+          // Tutor Fee (₹/hr) editable pill
+          const tWrap = document.createElement('div');
+          tWrap.className = 'inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1';
+          tWrap.innerHTML = `<span class="text-[11px] font-semibold text-vk-plum-deep">Tutor ₹/hr:</span><input type="number" min="0" step="50" value="${curTutorRate}" data-edit-tutor-rate="${cls.id}" class="w-16 text-center font-bold text-vk-plum bg-white border border-vk rounded-full text-xs" />`;
+          parentWrap.insertAdjacentElement('afterend', tWrap);
+
+          // Live Commission pill
+          const cPill = document.createElement('span');
+          cPill.id = `vk-comm-pill-${cls.id}`;
+          cPill.className = curComm >= 0
+            ? 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold'
+            : 'px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold';
+          cPill.textContent = `Comm: ₹${curComm}/hr`;
+          tWrap.insertAdjacentElement('afterend', cPill);
+
+          const tInp = tWrap.querySelector('input');
+          if (tInp) {
+            tInp.addEventListener('change', async () => {
+              const nextTutor = Math.max(0, Number(tInp.value) || 0);
+              const nextMeta = { ...meta, tutorRate: nextTutor };
+              const { error } = await sb.from('classes').update({
+                progress_note: serializeCourseMeta(note, nextMeta)
+              }).eq('id', cls.id);
+              if (error) { showToast('Tutor fee update failed: ' + error.message, 'amber'); return; }
+              const nextComm = Number(parentInp.value || cls.hourly_rate || 0) - nextTutor;
+              cPill.textContent = `Comm: ₹${nextComm}/hr`;
+              cPill.className = nextComm >= 0
+                ? 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold'
+                : 'px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold';
+              showToast(`Tutor fee saved: ₹${nextTutor}/hr (Commission: ₹${nextComm}/hr)`, 'green');
+              loadAllData();
+            });
+          }
+
+          parentInp.addEventListener('input', () => {
+            const pVal = Number(parentInp.value) || 0;
+            const tVal = Number(tInp?.value) || 0;
+            const cVal = pVal - tVal;
+            cPill.textContent = `Comm: ₹${cVal}/hr`;
+            cPill.className = cVal >= 0
+              ? 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold'
+              : 'px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold';
+          });
+        });
+      }
+
+      // Wrap renderAdmin to stamp Parent/Tutor/Commission controls
+      const _prevRenderAdminV29 = window.renderAdmin;
+      window.renderAdmin = function() {
+        _prevRenderAdminV29();
+        stampCourseFeeSplitControls();
+      };
+
+      // Wrap renderAdminFeePaid to compute per-course Tutor Payouts & Commission accurately
+      const _prevRenderFeePaidV29 = window.renderAdminFeePaid;
+      window.renderAdminFeePaid = function() {
+        _prevRenderFeePaidV29();
+        const selMonth = (typeof getSelectedAdminMonth === 'function') ? getSelectedAdminMonth() : new Date().toISOString().slice(0, 7);
+        const tutors = Object.values(app.profilesById || {}).filter(p => p.role === 'teacher' || p.role === 'admin');
+        const savedRates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+        const el = document.getElementById('admin-tutor-payouts');
+        let totalPayouts = 0;
+        let totalParentBilled = 0;
+
+        if (el) {
+          el.innerHTML = tutors.map(t => {
+            const tSessions = (app.sessions || []).filter(s => s.teacher_id === t.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(selMonth));
+            const fallbackRate = Number(savedRates[t.id] || 300);
+            const byClass = {};
+            tSessions.forEach(s => {
+              byClass[s.class_id] = (byClass[s.class_id] || 0) + ((s.tutor_sec || 0) / 3600);
+            });
+
+            let tutorPayout = 0;
+            let tutorHrs = 0;
+            const slipLines = Object.entries(byClass).map(([cid, h]) => {
+              const c = (app.classes || []).find(x => x.id === cid);
+              const tRate = getCourseTutorRate(c, fallbackRate);
+              const pRate = c ? Number(c.hourly_rate || 0) : 0;
+              const amt = Math.round(h * tRate);
+              tutorPayout += amt;
+              tutorHrs += h;
+              totalParentBilled += Math.round(h * pRate);
+              return `• ${c ? `${c.title} (${c.subject})` : 'Class'}: ${h.toFixed(1)} hrs × ₹${tRate} = ₹${amt.toLocaleString('en-IN')}`;
+            });
+            totalPayouts += tutorPayout;
+
+            const tCode = (typeof getVk5Code === 'function') ? getVk5Code(t.id) : '';
+            const slipText = `VidyaKalvi Academy — Tutor Payout Slip (${selMonth})\nTutor: ${t.full_name}${tCode ? ` (#${tCode})` : ''}\n\n${slipLines.length ? slipLines.join('\n') : 'No verified sessions this month.'}\n\nTotal Verified: ${tutorHrs.toFixed(1)} hrs\nTotal Payout: ₹${tutorPayout.toLocaleString('en-IN')}/-\n\nThank you for teaching with VidyaKalvi Academy!`;
+            const slipHref = t.phone ? `https://wa.me/${cleanPhone(t.phone)}?text=${encodeURIComponent(slipText)}` : `https://wa.me/?text=${encodeURIComponent(slipText)}`;
+
+            return `
+              <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-bold text-vk-plum-deep">${t.full_name}${tCode ? ` <span class="ml-1 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum">#${tCode}</span>` : ''}</div>
+                  <div class="text-[11px] text-gray-500">${selMonth} • ${tutorHrs.toFixed(1)} verified hrs • Default ₹${fallbackRate}/hr</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="inline-flex items-center gap-1 bg-vk-bg border border-vk rounded-full px-2.5 py-1" title="Default Tutor ₹/hr (used when course has no custom Tutor Fee)">
+                    <span class="text-[10px]">Default ₹/hr:</span>
+                    <input type="number" min="0" step="50" value="${fallbackRate}" data-tutor-rate="${t.id}" class="w-14 text-center font-bold bg-white border border-vk rounded-full text-xs" />
+                  </div>
+                  <span class="font-bold text-sm text-emerald-700">₹${tutorPayout.toLocaleString('en-IN')}</span>
+                  <a href="${slipHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700">Send Payout Slip</a>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          el.querySelectorAll('[data-tutor-rate]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              const rates = JSON.parse(localStorage.getItem('vk_tutor_rates') || '{}');
+              rates[inp.dataset.tutorRate] = Math.max(0, Number(inp.value) || 0);
+              localStorage.setItem('vk_tutor_rates', JSON.stringify(rates));
+              renderAdminFeePaid();
+            });
+          });
+        }
+
+        const profitBanner = document.getElementById('admin-net-profit-banner');
+        if (profitBanner) {
+          const totalCollected = (app.payments || [])
+            .filter(p => p.status === 'paid' && String(p.billing_month || '') === selMonth)
+            .reduce((sum, p) => sum + Number(p.amount_inr || 0), 0);
+          const netMargin = totalCollected - totalPayouts;
+          const expectedComm = totalParentBilled - totalPayouts;
+          profitBanner.innerHTML = `
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-vk-plum">Net Academy Profit &amp; Commission (${selMonth})</div>
+              <div class="text-xs text-gray-600 mt-0.5">Collected ₹${totalCollected.toLocaleString('en-IN')} − Tutor Payouts ₹${totalPayouts.toLocaleString('en-IN')} • Expected Commission: <strong>₹${expectedComm.toLocaleString('en-IN')}</strong> (from ₹${totalParentBilled.toLocaleString('en-IN')} billed)</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-semibold text-gray-500 uppercase">Net Margin</div>
+              <div class="text-xl font-bold ${netMargin >= 0 ? 'text-emerald-700' : 'text-rose-700'}">₹${netMargin.toLocaleString('en-IN')}</div>
+            </div>
+          `;
+        }
+      };
+    })();
+
+  
+    // =========================================================================
+    // VIDYAKALVI ACADEMY PWA — V31 HOURLY & MONTHLY FEES (NO DEFAULT 400/300)
+    // =========================================================================
+    (function initVidyaKalviV31() {
+      window.getCourseFeeBasis = function(cls) {
+        if (cls && typeof parseCourseMeta === 'function') {
+          const { meta } = parseCourseMeta(cls);
+          if (meta && meta.feeBasis === 'monthly') return 'monthly';
+        }
+        return 'hourly';
+      };
+
+      function refreshEnrollFeeLabels() {
+        const basis = document.getElementById('enroll-fee-basis')?.value || 'hourly';
+        const suffix = basis === 'monthly' ? '/mo' : '/hr';
+        const lblP = document.getElementById('lbl-enroll-parent-fee');
+        const lblT = document.getElementById('lbl-enroll-tutor-fee');
+        const pInp = document.getElementById('enroll-rate');
+        const tInp = document.getElementById('enroll-tutor-rate');
+        if (lblP) lblP.textContent = `Parent Fee (₹${suffix})`;
+        if (lblT) lblT.textContent = `Tutor Fee (₹${suffix})`;
+        if (pInp) pInp.placeholder = basis === 'monthly' ? 'e.g., 3000' : 'Enter fee';
+        if (tInp) tInp.placeholder = basis === 'monthly' ? 'e.g., 2200' : 'Enter fee';
+
+        const commEl = document.getElementById('enroll-commission-preview');
+        if (!commEl) return;
+        const pRaw = (pInp?.value || '').trim();
+        const tRaw = (tInp?.value || '').trim();
+        if (pRaw === '' || tRaw === '') {
+          commEl.textContent = 'Enter fees';
+          commEl.className = 'px-2 py-2 rounded-xl bg-vk-bg border border-vk text-[11px] font-bold text-gray-500 text-center';
+          return;
+        }
+        const comm = (Number(pRaw) || 0) - (Number(tRaw) || 0);
+        commEl.textContent = `Comm: ₹${comm}${suffix}`;
+        commEl.className = comm >= 0
+          ? 'px-2 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800 text-center'
+          : 'px-2 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] font-bold text-rose-800 text-center';
+      }
+
+      document.getElementById('enroll-fee-basis')?.addEventListener('change', refreshEnrollFeeLabels);
+      document.getElementById('enroll-rate')?.addEventListener('input', refreshEnrollFeeLabels);
+      document.getElementById('enroll-tutor-rate')?.addEventListener('input', refreshEnrollFeeLabels);
+      refreshEnrollFeeLabels();
+
+      // Upgrade expanded Admin course rows to add /hr | /mo selector & accurate commission badge
+      function upgradeAdminFeeRowsV31() {
+        document.querySelectorAll('[data-edit-tutor-rate]').forEach(tInp => {
+          const cid = tInp.dataset.editTutorRate;
+          const cls = (app.classes || []).find(c => c.id === cid);
+          if (!cls) return;
+          const tWrap = tInp.parentElement;
+          const rowControls = tWrap && tWrap.parentElement;
+          if (!rowControls || rowControls.dataset.v31Basis === '1') return;
+          rowControls.dataset.v31Basis = '1';
+
+          const { note, meta } = parseCourseMeta(cls);
+          const basis = meta.feeBasis === 'monthly' ? 'monthly' : 'hourly';
+          const suffix = basis === 'monthly' ? '/mo' : '/hr';
+
+          const parentInp = rowControls.querySelector(`[data-edit-rate="${cid}"]`);
+          const parentWrap = parentInp && parentInp.parentElement;
+          const pLbl = parentWrap && parentWrap.querySelector('span');
+          const tLbl = tWrap.querySelector('span');
+          const cPill = document.getElementById(`vk-comm-pill-${cid}`);
+
+          // If no tutorRate stored yet, show blank instead of 300 default
+          if (meta.tutorRate === undefined || meta.tutorRate === null || meta.tutorRate === '') {
+            tInp.value = '';
+            tInp.placeholder = 'Set';
+          }
+
+          if (pLbl) pLbl.textContent = `Parent ₹${suffix}:`;
+          if (tLbl) tLbl.textContent = `Tutor ₹${suffix}:`;
+
+          function refreshRowComm() {
+            if (!cPill) return;
+            const curSuffix = (basisSel.value === 'monthly') ? '/mo' : '/hr';
+            if ((tInp.value || '').trim() === '') {
+              cPill.textContent = `Set Tutor ₹${curSuffix}`;
+              cPill.className = 'px-2.5 py-1 rounded-full bg-vk-bg border border-vk text-gray-500 text-[11px] font-semibold';
+              return;
+            }
+            const cVal = (Number(parentInp?.value) || 0) - (Number(tInp.value) || 0);
+            cPill.textContent = `Comm: ₹${cVal}${curSuffix}`;
+            cPill.className = cVal >= 0
+              ? 'px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold'
+              : 'px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-bold';
+          }
+
+          const basisSel = document.createElement('select');
+          basisSel.className = 'px-2.5 py-1 rounded-full border border-vk bg-vk-soft text-vk-plum-deep text-[11px] font-bold';
+          basisSel.innerHTML = `
+            <option value="hourly" ${basis === 'hourly' ? 'selected' : ''}>/hr (Hourly)</option>
+            <option value="monthly" ${basis === 'monthly' ? 'selected' : ''}>/mo (Monthly)</option>
+          `;
+          if (parentWrap) parentWrap.insertAdjacentElement('beforebegin', basisSel);
+
+          basisSel.addEventListener('change', async () => {
+            const nextBasis = basisSel.value;
+            const nextSuf = nextBasis === 'monthly' ? '/mo' : '/hr';
+            if (pLbl) pLbl.textContent = `Parent ₹${nextSuf}:`;
+            if (tLbl) tLbl.textContent = `Tutor ₹${nextSuf}:`;
+            const nextMeta = { ...meta, feeBasis: nextBasis };
+            const { error } = await sb.from('classes').update({
+              progress_note: serializeCourseMeta(note, nextMeta)
+            }).eq('id', cls.id);
+            if (error) { showToast('Could not update fee basis: ' + error.message, 'amber'); return; }
+            showToast(`Fee basis updated to ${nextBasis === 'monthly' ? 'Fixed Monthly' : 'Per Hour'}!`, 'green');
+            loadAllData();
+          });
+
+          tInp.addEventListener('input', refreshRowComm);
+          if (parentInp) parentInp.addEventListener('input', refreshRowComm);
+          refreshRowComm();
+        });
+      }
+
+      const _prevRenderAdminV30 = window.renderAdmin;
+      window.renderAdmin = function() {
+        _prevRenderAdminV30();
+        upgradeAdminFeeRowsV31();
+      };
+
+      // Override Fee Paid Ledger Tutor Payouts & Commission to support BOTH Hourly & Fixed Monthly courses
+      window.renderAdminFeePaid = function() {
+        // Call original v17 ledger renderer safely via _origRenderAdminFeePaid if available
+        if (typeof _origRenderAdminFeePaid === 'function') _origRenderAdminFeePaid();
+        const selMonth = (typeof getSelectedAdminMonth === 'function') ? getSelectedAdminMonth() : new Date().toISOString().slice(0, 7);
+        const tutors = Object.values(app.profilesById || {}).filter(p => p.role === 'teacher' || p.role === 'admin');
+        const el = document.getElementById('admin-tutor-payouts');
+        let totalPayouts = 0;
+        let totalParentBilled = 0;
+
+        if (el) {
+          el.innerHTML = tutors.map(t => {
+            const tClasses = (app.classes || []).filter(c => c.teacher_id === t.id);
+            const tSessions = (app.sessions || []).filter(s => s.teacher_id === t.id && s.session_kind === 'class' && ['verified', 'auto_closed'].includes(s.status) && String(s.created_at || '').startsWith(selMonth));
+            const hrsByClass = {};
+            tSessions.forEach(s => {
+              hrsByClass[s.class_id] = (hrsByClass[s.class_id] || 0) + ((s.tutor_sec || 0) / 3600);
+            });
+
+            let tutorPayout = 0;
+            let tutorHrs = 0;
+            const slipLines = [];
+
+            tClasses.forEach(c => {
+              const h = hrsByClass[c.id] || 0;
+              const { meta } = parseCourseMeta(c);
+              const basis = meta.feeBasis === 'monthly' ? 'monthly' : 'hourly';
+              const hasTutorRate = meta.tutorRate !== undefined && meta.tutorRate !== null && meta.tutorRate !== '';
+              const tRate = hasTutorRate ? Math.max(0, Number(meta.tutorRate) || 0) : 0;
+              const pRate = Math.max(0, Number(c.hourly_rate || 0));
+
+              if (basis === 'monthly') {
+                const isActive = h > 0 || (app.payments || []).some(p => p.class_id === c.id && String(p.billing_month || '') === selMonth);
+                if (!isActive) return;
+                tutorPayout += tRate;
+                totalParentBilled += pRate;
+                tutorHrs += h;
+                slipLines.push(`• ${c.title} (${c.subject}) [Monthly]: ₹${tRate.toLocaleString('en-IN')}/mo (${h.toFixed(1)} hrs logged)`);
+              } else {
+                if (h <= 0) return;
+                const amt = Math.round(h * tRate);
+                tutorPayout += amt;
+                totalParentBilled += Math.round(h * pRate);
+                tutorHrs += h;
+                slipLines.push(`• ${c.title} (${c.subject}): ${h.toFixed(1)} hrs × ₹${tRate}/hr = ₹${amt.toLocaleString('en-IN')}`);
+              }
+            });
+
+            totalPayouts += tutorPayout;
+            const tCode = (typeof getVk5Code === 'function') ? getVk5Code(t.id) : '';
+            const slipText = `VidyaKalvi Academy — Tutor Payout Slip (${selMonth})\nTutor: ${t.full_name}${tCode ? ` (#${tCode})` : ''}\n\n${slipLines.length ? slipLines.join('\n') : 'No active sessions this month.'}\n\nTotal Verified: ${tutorHrs.toFixed(1)} hrs\nTotal Payout: ₹${tutorPayout.toLocaleString('en-IN')}/-\n\nThank you for teaching with VidyaKalvi Academy!`;
+            const slipHref = t.phone ? `https://wa.me/${cleanPhone(t.phone)}?text=${encodeURIComponent(slipText)}` : `https://wa.me/?text=${encodeURIComponent(slipText)}`;
+
+            return `
+              <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-bold text-vk-plum-deep">${t.full_name}${tCode ? ` <span class="ml-1 px-1.5 py-0.5 rounded-full bg-vk-soft border border-vk text-[10px] font-mono font-bold text-vk-plum">#${tCode}</span>` : ''}</div>
+                  <div class="text-[11px] text-gray-500">${selMonth} • ${tutorHrs.toFixed(1)} verified hrs • ${slipLines.length} active course(s)</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-sm text-emerald-700">₹${tutorPayout.toLocaleString('en-IN')}</span>
+                  <a href="${slipHref}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-700">Send Payout Slip</a>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const profitBanner = document.getElementById('admin-net-profit-banner');
+        if (profitBanner) {
+          const totalCollected = (app.payments || [])
+            .filter(p => p.status === 'paid' && String(p.billing_month || '') === selMonth)
+            .reduce((sum, p) => sum + Number(p.amount_inr || 0), 0);
+          const netMargin = totalCollected - totalPayouts;
+          const expectedComm = totalParentBilled - totalPayouts;
+          profitBanner.innerHTML = `
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wide text-vk-plum">Net Academy Profit &amp; Commission (${selMonth})</div>
+              <div class="text-xs text-gray-600 mt-0.5">Collected ₹${totalCollected.toLocaleString('en-IN')} − Tutor Payouts ₹${totalPayouts.toLocaleString('en-IN')} • Expected Commission: <strong>₹${expectedComm.toLocaleString('en-IN')}</strong> (from ₹${totalParentBilled.toLocaleString('en-IN')} billed)</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-semibold text-gray-500 uppercase">Net Margin</div>
+              <div class="text-xl font-bold ${netMargin >= 0 ? 'text-emerald-700' : 'text-rose-700'}">₹${netMargin.toLocaleString('en-IN')}</div>
+            </div>
+          `;
+        }
+      };
     })();
 
   </script>
