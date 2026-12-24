@@ -259,6 +259,9 @@
             <a id="btn-add-gcal" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100" title="Add weekly class to Google Calendar">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> <span>Add to Calendar</span>
           </a>
+          <button id="btn-open-ai-helper" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-vk-plum text-white hover-vk-plum shadow-sm" title="24/7 VidyaKalvi AI Study Helper">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> <span>Ask AI Doubt</span>
+          </button>
           <button id="btn-reschedule-notice" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-vk-soft text-vk-plum-deep border border-vk hover:bg-pink-100" title="Log shifted class time without makeup count">
             <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-vk-plum"></i> <span>Rescheduled</span>
           </button>
@@ -370,6 +373,15 @@
             <input id="admin-announcement-input" type="text" placeholder="e.g., Pongal Holidays: Jan 14–16. Regular classes resume Jan 17." class="flex-1 min-w-0 px-3 py-2 text-xs bg-vk-bg border border-vk rounded-xl" />
             <button id="btn-save-announcement" type="button" class="px-3.5 py-2 rounded-full bg-vk-plum text-white text-xs font-semibold hover-vk-plum shrink-0">Post</button>
             <button id="btn-clear-announcement" type="button" class="px-3 py-2 rounded-full border border-vk text-xs font-semibold text-gray-600 hover:bg-vk-soft shrink-0">Clear</button>
+          </div>
+          <div class="pt-2.5 mt-2 border-t border-vk flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-vk-plum-deep flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-vk-plum"></i> VidyaKalvi AI Study Helper</div>
+              <div class="text-[11px] text-gray-500">24/7 syllabus-matched doubt solver (15/day cap • 0 MB storage)</div>
+            </div>
+            <button id="btn-toggle-ai-helper" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm">
+              AI Helper: ON
+            </button>
           </div>
         </div>
         <div class="bg-white border border-vk rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -957,9 +969,21 @@
             <select id="an-class-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-gray-600 mb-1">2. Subject</label>
-            <select id="an-subject-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
+            <label class="block text-[11px] font-semibold text-gray-600 mb-1">2. School Board</label>
+            <select id="an-board-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold">
+              <option value="__ALL__">All Boards</option>
+              <option value="CBSE">CBSE</option>
+              <option value="State Board (TN / Samacheer)">TN State Board</option>
+              <option value="ICSE">ICSE</option>
+              <option value="IGCSE">IGCSE</option>
+              <option value="IB">IB</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-600 mb-1">3. Subject</label>
+          <select id="an-subject-select" class="w-full px-3 py-2 bg-vk-bg border border-vk rounded-xl font-semibold"></select>
         </div>
         <div>
           <label class="block text-[11px] font-semibold text-gray-600 mb-1">3. Student(s)</label>
@@ -1176,6 +1200,68 @@
         <button id="btn-submit-parent-feedback" type="button" class="w-full py-2.5 rounded-full bg-vk-plum text-white text-xs font-bold hover-vk-plum shadow-sm">
           Send Privately to Admin
         </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: VidyaKalvi AI Study Helper (v35) -->
+  <div id="modal-ai-helper" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2.5 sm:p-4">
+    <div class="bg-white rounded-3xl border border-vk w-full max-w-lg max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-vk bg-vk-soft/70 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="font-bold text-sm text-vk-plum-deep flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-vk-plum shrink-0"></i>
+            <span class="truncate">VidyaKalvi AI Study Helper</span>
+          </h3>
+          <p id="ai-context-badge" class="text-[11px] text-vk-plum font-medium truncate">Syllabus-matched • 0 MB storage</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="ai-quota-pill" class="px-2 py-0.5 rounded-full bg-white border border-vk text-[10px] font-bold text-vk-plum">15 left</span>
+          <button type="button" data-close-modal="modal-ai-helper" class="p-1.5 rounded-full hover:bg-vk-soft"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <!-- Mode & Language Controls -->
+      <div class="px-4 py-2.5 border-b border-vk bg-vk-bg/60 flex flex-wrap items-center justify-between gap-2 text-[11px] shrink-0">
+        <div class="flex items-center gap-1" id="ai-mode-pills">
+          <button type="button" data-ai-mode="doubt" class="ai-mode-btn px-2.5 py-1 rounded-full font-bold bg-vk-plum text-white">Doubt Solver</button>
+          <button type="button" data-ai-mode="revision" class="ai-mode-btn px-2.5 py-1 rounded-full font-semibold bg-white border border-vk text-vk-plum-deep">5-Min Revision</button>
+          <button type="button" data-ai-mode="practice" class="ai-mode-btn px-2.5 py-1 rounded-full font-semibold bg-white border border-vk text-vk-plum-deep">Practice Qns</button>
+        </div>
+        <select id="ai-lang-select" class="px-2.5 py-1 rounded-full bg-white border border-vk font-semibold text-vk-plum-deep text-[11px]">
+          <option value="English">English</option>
+          <option value="Simple Tamil">தமிழ் (Tamil)</option>
+          <option value="Tanglish (Tamil + English)">Tanglish</option>
+          <option value="Simple Hindi">हिन्दी (Hindi)</option>
+        </select>
+      </div>
+
+      <!-- AI Conversation Feed (Phone Memory Only — 0 MB Supabase) -->
+      <div id="ai-chat-feed" class="flex-1 overflow-y-auto scrollbar-thin p-4 space-y-3 bg-vk-bg text-xs min-h-[200px]">
+        <div class="bg-white border border-vk rounded-2xl p-3.5 text-vk-plum-deep space-y-1">
+          <div class="font-bold text-vk-plum">Hi! Ask me any study doubt from your syllabus.</div>
+          <div class="text-[11px] text-gray-600">Type a question, ask for 5-minute chapter formulas, or snap a clear photo of a textbook sum. I'll guide you step-by-step!</div>
+        </div>
+      </div>
+
+      <!-- Input Bar -->
+      <div class="p-3 border-t border-vk bg-white space-y-2 shrink-0">
+        <div id="ai-photo-preview-wrap" class="hidden flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-vk-soft border border-vk text-[11px]">
+          <span id="ai-photo-name" class="font-semibold text-vk-plum-deep truncate">Photo attached</span>
+          <button id="btn-ai-clear-photo" type="button" class="text-rose-700 font-bold hover:underline shrink-0">Remove</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <label for="ai-photo-input" class="p-2 rounded-full border border-vk bg-vk-bg text-vk-plum-deep hover:bg-vk-soft cursor-pointer shrink-0" title="Attach Question Photo">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+            <input id="ai-photo-input" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <input id="ai-question-input" type="text" placeholder="Ask a doubt or enter chapter name..." class="flex-1 min-w-0 px-3.5 py-2 text-xs bg-vk-bg border border-vk rounded-full focus:outline-none focus:border-vk-plum" />
+          <button id="btn-ai-send" type="button" class="px-4 py-2 rounded-full bg-vk-plum text-white text-xs font-bold hover-vk-plum shrink-0">Ask</button>
+        </div>
+        <div class="text-[10px] text-center text-gray-400">
+          AI Study Helper for quick practice — always confirm key exam steps with your VidyaKalvi tutor.
+        </div>
       </div>
     </div>
   </div>
@@ -5752,6 +5838,450 @@
           filterCourseSelect('fp-course-select', fpSearchInp.value);
         }
       };
+    })();
+
+  
+    // =========================================================================
+    // VIDYAKALVI ACADEMY PWA — V35 FULL NOTE FILTERS + AI STUDY HELPER
+    // =========================================================================
+    (function initVidyaKalviV35() {
+      const AI_EDGE_FN_URL = 'https://lxjptzlqxlgsscluaekd.supabase.co/functions/v1/vidyakalvi-ai';
+      const AI_DAILY_LIMIT = 15;
+
+      const STANDARD_CLASSES = [
+        'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5', 'Class 6',
+        'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12',
+        'Hindi', 'Phonics', 'Carnatic Vocal', 'Other'
+      ];
+      const STANDARD_SUBJECTS = [
+        'Maths', 'Science', 'English', 'Social Science', 'Physics', 'Chemistry',
+        'Biology', 'Computer Science', 'Accountancy', 'Economics', 'Commerce',
+        'Tamil', 'Hindi', 'Phonics', 'Carnatic Vocal', 'Mathematics Mastery'
+      ];
+
+      // 1. FULL CLASS + BOARD + SUBJECT CASCADE FOR SEND OFFICIAL NOTE / PDF
+      function populateAdminNoteCascadeV35() {
+        const clsSel = document.getElementById('an-class-select');
+        const brdSel = document.getElementById('an-board-select');
+        const subSel = document.getElementById('an-subject-select');
+        const tgtSel = document.getElementById('an-target-select');
+        if (!clsSel || !brdSel || !subSel || !tgtSel) return;
+
+        const enrolledGrades = (app.classes || []).map(c => String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim()).filter(Boolean);
+        const allClasses = [...new Set([...STANDARD_CLASSES, ...enrolledGrades])];
+        clsSel.innerHTML = `<option value="__ALL__">All Classes</option>` + allClasses.map(g => {
+          const cnt = (app.classes || []).filter(c => String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim() === g).length;
+          return `<option value="${g}">${g}${cnt ? ` (${cnt})` : ''}</option>`;
+        }).join('');
+
+        const enrolledSubjects = (app.classes || []).map(c => String(c.subject || '').trim()).filter(Boolean);
+        const allSubjects = [...new Set([...STANDARD_SUBJECTS, ...enrolledSubjects])];
+
+        function getMatchingCourses() {
+          const gVal = clsSel.value;
+          const bVal = brdSel.value;
+          const sVal = subSel.value;
+          return (app.classes || []).filter(c => {
+            const baseG = String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+            const cBoard = (typeof extractBoardFromGrade === 'function') ? extractBoardFromGrade(c.grade) : '';
+            const okG = gVal === '__ALL__' || baseG === gVal;
+            const okB = bVal === '__ALL__' || cBoard === bVal;
+            const okS = sVal === '__ALL__' || String(c.subject || '').trim().toLowerCase() === sVal.toLowerCase();
+            return okG && okB && okS;
+          });
+        }
+
+        function refreshSubjects() {
+          const prevSub = subSel.value || '__ALL__';
+          const gVal = clsSel.value;
+          const bVal = brdSel.value;
+          const byClassBoard = (app.classes || []).filter(c => {
+            const baseG = String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+            const cBoard = (typeof extractBoardFromGrade === 'function') ? extractBoardFromGrade(c.grade) : '';
+            return (gVal === '__ALL__' || baseG === gVal) && (bVal === '__ALL__' || cBoard === bVal);
+          });
+          subSel.innerHTML = `<option value="__ALL__">All Subjects</option>` + allSubjects.map(s => {
+            const cnt = byClassBoard.filter(c => String(c.subject || '').trim().toLowerCase() === s.toLowerCase()).length;
+            return `<option value="${s}">${s}${cnt ? ` (${cnt})` : ''}</option>`;
+          }).join('');
+          if ([...subSel.options].some(o => o.value === prevSub)) subSel.value = prevSub;
+          refreshTargets();
+        }
+
+        function refreshTargets() {
+          const matching = getMatchingCourses();
+          tgtSel.innerHTML = `<option value="__MATCHING__">All Matching Students (${matching.length})</option>` +
+            matching.map(c => {
+              const code = (typeof getVk5Code === 'function') ? ` (#${getVk5Code(c.id)})` : '';
+              return `<option value="${c.id}">${c.title}${code} — ${c.subject} (${c.grade})</option>`;
+            }).join('');
+        }
+
+        clsSel.onchange = refreshSubjects;
+        brdSel.onchange = refreshSubjects;
+        subSel.onchange = refreshTargets;
+        refreshSubjects();
+      }
+
+      document.getElementById('btn-open-admin-note')?.addEventListener('click', () => {
+        setTimeout(populateAdminNoteCascadeV35, 60);
+      });
+
+      // Override btn-an-send to respect Class + Board + Subject + Student(s)
+      const prevAnSend = document.getElementById('btn-an-send');
+      if (prevAnSend) {
+        const freshAnSend = prevAnSend.cloneNode(true);
+        prevAnSend.parentNode.replaceChild(freshAnSend, prevAnSend);
+        freshAnSend.addEventListener('click', async () => {
+          const gVal = document.getElementById('an-class-select')?.value || '__ALL__';
+          const bVal = document.getElementById('an-board-select')?.value || '__ALL__';
+          const sVal = document.getElementById('an-subject-select')?.value || '__ALL__';
+          const tVal = document.getElementById('an-target-select')?.value || '__MATCHING__';
+          const title = document.getElementById('an-title').value.trim();
+          const url = document.getElementById('an-url').value.trim();
+          const desc = document.getElementById('an-desc').value.trim();
+          if (!title || !url) { showToast('Please enter Title and Link.', 'amber'); return; }
+          let targets = [];
+          if (tVal === '__MATCHING__') {
+            targets = (app.classes || []).filter(c => {
+              const baseG = String(c.grade || '').replace(/\s*\([^)]+\)\s*$/, '').trim();
+              const cBoard = (typeof extractBoardFromGrade === 'function') ? extractBoardFromGrade(c.grade) : '';
+              return (gVal === '__ALL__' || baseG === gVal) &&
+                     (bVal === '__ALL__' || cBoard === bVal) &&
+                     (sVal === '__ALL__' || String(c.subject || '').trim().toLowerCase() === sVal.toLowerCase());
+            });
+          } else {
+            const one = (app.classes || []).find(c => c.id === tVal);
+            if (one) targets = [one];
+          }
+          if (!targets.length) { showToast('No enrolled students match that Class/Board/Subject.', 'amber'); return; }
+          freshAnSend.disabled = true;
+          freshAnSend.textContent = 'Sending...';
+          const rows = targets.map(c => ({
+            class_id: c.id, uploaded_by: app.user.id, kind: 'note', title, description: desc, external_url: url
+          }));
+          const { error } = await sb.from('attachments').insert(rows);
+          freshAnSend.disabled = false;
+          freshAnSend.textContent = 'Send to Selected Student(s)';
+          if (error) { showToast('Send failed: ' + error.message, 'amber'); return; }
+          document.getElementById('an-title').value = '';
+          document.getElementById('an-url').value = '';
+          document.getElementById('an-desc').value = '';
+          document.getElementById('modal-admin-note').classList.add('hidden');
+          showToast(`Official note sent to ${targets.length} course(s)!`, 'green');
+          loadAllData();
+        });
+      }
+
+      // 2. ADMIN AI HELPER ON/OFF TOGGLE (stored in app_settings: key='ai_helper_enabled')
+      app.aiHelperEnabled = true;
+      function syncAiToggleUi() {
+        const toggleBtn = document.getElementById('btn-toggle-ai-helper');
+        if (toggleBtn) {
+          toggleBtn.textContent = app.aiHelperEnabled ? 'AI Helper: ON' : 'AI Helper: OFF';
+          toggleBtn.className = app.aiHelperEnabled
+            ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm'
+            : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-gray-200 text-gray-700 hover:bg-gray-300';
+        }
+        const openBtn = document.getElementById('btn-open-ai-helper');
+        if (openBtn) openBtn.classList.toggle('hidden', !app.aiHelperEnabled);
+      }
+
+      async function fetchAiEnabledFlag() {
+        try {
+          const { data } = await sb.from('app_settings').select('value').eq('key', 'ai_helper_enabled').maybeSingle();
+          app.aiHelperEnabled = !(data && String(data.value).toLowerCase() === 'false');
+        } catch (e) {
+          app.aiHelperEnabled = true;
+        }
+        syncAiToggleUi();
+      }
+
+      document.getElementById('btn-toggle-ai-helper')?.addEventListener('click', async () => {
+        const nextVal = !app.aiHelperEnabled;
+        const { error } = await sb.from('app_settings').upsert({ key: 'ai_helper_enabled', value: nextVal ? 'true' : 'false' });
+        if (error) { showToast('Could not update AI setting: ' + error.message, 'amber'); return; }
+        app.aiHelperEnabled = nextVal;
+        syncAiToggleUi();
+        showToast(nextVal ? 'VidyaKalvi AI Study Helper enabled!' : 'VidyaKalvi AI Study Helper turned OFF.', 'green');
+      });
+
+      const _prevRenderActiveV35 = window.renderActiveClass;
+      window.renderActiveClass = function() {
+        _prevRenderActiveV35();
+        syncAiToggleUi();
+      };
+      const _prevRenderAdminV35 = window.renderAdmin;
+      window.renderAdmin = function() {
+        _prevRenderAdminV35();
+        fetchAiEnabledFlag();
+      };
+      setTimeout(fetchAiEnabledFlag, 1200);
+
+      // 3. DAILY QUOTA HELPER (15/day per device)
+      function getAiQuota() {
+        const today = new Date().toISOString().slice(0, 10);
+        try {
+          const obj = JSON.parse(localStorage.getItem('vk_ai_quota') || '{}');
+          if (obj.date === today) return Number(obj.count || 0);
+        } catch (e) {}
+        return 0;
+      }
+      function incAiQuota() {
+        const today = new Date().toISOString().slice(0, 10);
+        const next = getAiQuota() + 1;
+        localStorage.setItem('vk_ai_quota', JSON.stringify({ date: today, count: next }));
+        updateQuotaPill();
+      }
+      function updateQuotaPill() {
+        const el = document.getElementById('ai-quota-pill');
+        if (!el) return;
+        const left = Math.max(0, AI_DAILY_LIMIT - getAiQuota());
+        el.textContent = `${left} left today`;
+      }
+
+      // 4. AI HELPER MODAL STATE & PHOTO COMPRESSION (0 MB Supabase storage)
+      let aiMode = 'doubt';
+      let aiPhotoBase64 = null;
+      let aiPhotoMime = 'image/jpeg';
+
+      document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          aiMode = btn.dataset.aiMode;
+          document.querySelectorAll('.ai-mode-btn').forEach(b => {
+            const active = b.dataset.aiMode === aiMode;
+            b.className = active
+              ? 'ai-mode-btn px-2.5 py-1 rounded-full font-bold bg-vk-plum text-white'
+              : 'ai-mode-btn px-2.5 py-1 rounded-full font-semibold bg-white border border-vk text-vk-plum-deep';
+          });
+          const inp = document.getElementById('ai-question-input');
+          if (inp) {
+            inp.placeholder = aiMode === 'revision'
+              ? 'Enter chapter name for 5-min revision & formulas...'
+              : (aiMode === 'practice' ? 'Enter chapter/topic for practice questions...' : 'Ask a doubt or attach a question photo...');
+          }
+        });
+      });
+
+      function compressImageToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read photo'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image'));
+            img.onload = () => {
+              const maxDim = 900;
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              resolve(dataUrl.split(',')[1]);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      document.getElementById('ai-photo-input')?.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          aiPhotoBase64 = await compressImageToBase64(f);
+          aiPhotoMime = 'image/jpeg';
+          document.getElementById('ai-photo-name').textContent = `Photo ready: ${f.name}`;
+          document.getElementById('ai-photo-preview-wrap').classList.remove('hidden');
+        } catch (err) {
+          showToast('Could not attach photo: ' + err.message, 'amber');
+        }
+      });
+
+      document.getElementById('btn-ai-clear-photo')?.addEventListener('click', () => {
+        aiPhotoBase64 = null;
+        const inp = document.getElementById('ai-photo-input');
+        if (inp) inp.value = '';
+        document.getElementById('ai-photo-preview-wrap').classList.add('hidden');
+      });
+
+      document.getElementById('btn-open-ai-helper')?.addEventListener('click', () => {
+        const cls = (app.classes || []).find(c => c.id === app.activeClassId);
+        const badge = document.getElementById('ai-context-badge');
+        if (badge && cls) badge.textContent = `${cls.grade} • ${cls.subject} • Syllabus-matched`;
+        updateQuotaPill();
+        document.getElementById('modal-ai-helper').classList.remove('hidden');
+        lucide.createIcons();
+      });
+
+      document.querySelector('[data-close-modal="modal-ai-helper"]')?.addEventListener('click', () => {
+        document.getElementById('modal-ai-helper').classList.add('hidden');
+      });
+
+      function escapeHtmlAi(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function formatAiReplyHtml(txt) {
+        return escapeHtmlAi(txt)
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br/>');
+      }
+
+      async function sendAiDoubt() {
+        const cls = (app.classes || []).find(c => c.id === app.activeClassId);
+        const inp = document.getElementById('ai-question-input');
+        const feed = document.getElementById('ai-chat-feed');
+        const btn = document.getElementById('btn-ai-send');
+        const q = (inp.value || '').trim();
+        if (!q && !aiPhotoBase64) { showToast('Type a question or attach a photo first.', 'amber'); return; }
+        if (getAiQuota() >= AI_DAILY_LIMIT) {
+          showToast('Daily limit of 15 AI doubts reached. Ask your VidyaKalvi tutor in chat!', 'amber');
+          return;
+        }
+        const lang = document.getElementById('ai-lang-select')?.value || 'English';
+        const grade = cls ? cls.grade : 'School Student';
+        const subject = cls ? cls.subject : 'General';
+
+        // Append user bubble
+        const uDiv = document.createElement('div');
+        uDiv.className = 'flex justify-end';
+        uDiv.innerHTML = `<div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 bg-vk-plum text-white shadow-sm">${escapeHtmlAi(q || 'Photo doubt attached')}${aiPhotoBase64 ? '<div class="text-[10px] text-pink-200 mt-1">📷 Photo included</div>' : ''}</div>`;
+        feed.appendChild(uDiv);
+
+        // Append thinking bubble
+        const tDiv = document.createElement('div');
+        tDiv.className = 'flex justify-start';
+        tDiv.innerHTML = `<div class="max-w-[90%] rounded-2xl px-3.5 py-2.5 bg-white border border-vk text-gray-500 italic shadow-sm">Thinking step-by-step...</div>`;
+        feed.appendChild(tDiv);
+        feed.scrollTop = feed.scrollHeight;
+
+        const imgPayload = aiPhotoBase64;
+        inp.value = '';
+        aiPhotoBase64 = null;
+        document.getElementById('ai-photo-preview-wrap')?.classList.add('hidden');
+        const photoInp = document.getElementById('ai-photo-input');
+        if (photoInp) photoInp.value = '';
+
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          const { data: sessData } = await sb.auth.getSession();
+          const token = sessData?.session?.access_token || '';
+          const resp = await fetch(AI_EDGE_FN_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+            },
+            body: JSON.stringify({
+              mode: aiMode,
+              language: lang,
+              grade,
+              subject,
+              question: q || 'Please explain the question in this photo step-by-step.',
+              imageBase64: imgPayload || undefined,
+              imageMime: imgPayload ? aiPhotoMime : undefined
+            })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok || !data.answer) {
+            throw new Error(data.error || 'AI service is busy or not yet deployed. Tap Verify with My Tutor below.');
+          }
+          incAiQuota();
+          const ansText = String(data.answer);
+          tDiv.innerHTML = `
+            <div class="max-w-[94%] rounded-2xl p-3.5 bg-white border border-vk text-vk-plum-deep shadow-sm space-y-2">
+              <div class="text-[10px] font-bold uppercase text-vk-plum flex items-center justify-between">
+                <span>VidyaKalvi AI • ${escapeHtmlAi(lang)}</span>
+                <span class="text-gray-400 font-normal">${escapeHtmlAi(aiMode)}</span>
+              </div>
+              <div class="leading-relaxed">${formatAiReplyHtml(ansText)}</div>
+              <div class="pt-2 border-t border-pink-50 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[10px] text-gray-400">Confirm key exam steps with your tutor</span>
+                <button type="button" class="btn-verify-tutor px-3 py-1 rounded-full bg-vk-soft border border-vk text-vk-plum-deep text-[11px] font-bold hover:bg-pink-100">Verify with My Tutor</button>
+              </div>
+            </div>
+          `;
+          tDiv.querySelector('.btn-verify-tutor')?.addEventListener('click', async () => {
+            if (!cls) return;
+            const summaryMsg = `[AI Doubt — Please Verify]\nQ: ${q || 'Photo question'}\nAI Summary: ${ansText.slice(0, 260)}${ansText.length > 260 ? '...' : ''}`;
+            const { error } = await sb.from('attachments').insert({
+              class_id: cls.id, uploaded_by: app.user.id, kind: 'note', title: summaryMsg, description: '__msg__'
+            });
+            if (error) { showToast('Could not send to tutor: ' + error.message, 'amber'); return; }
+            document.getElementById('modal-ai-helper').classList.add('hidden');
+            showToast('Sent to your tutor in class chat!', 'green');
+            loadAllData();
+          });
+        } catch (err) {
+          tDiv.innerHTML = `<div class="max-w-[90%] rounded-2xl p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs">${escapeHtmlAi(err.message)}</div>`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Ask';
+          feed.scrollTop = feed.scrollHeight;
+        }
+      }
+
+      document.getElementById('btn-ai-send')?.addEventListener('click', sendAiDoubt);
+      document.getElementById('ai-question-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); sendAiDoubt(); }
+      });
+
+      // 5. ZERO-KEY AUTO QUIZ GENERATION VIA EDGE FUNCTION (when no personal API key is saved)
+      const autoQuizBtn = document.getElementById('btn-auto-gen-quiz');
+      if (autoQuizBtn) {
+        autoQuizBtn.addEventListener('click', async (e) => {
+          const personalKey = (document.getElementById('qz-ai-key')?.value || localStorage.getItem('vk_gemini_api_key') || '').trim();
+          if (personalKey) return; // Let existing personal-key flow run if provided
+          e.stopImmediatePropagation();
+          const board = document.getElementById('qz-board')?.value || 'CBSE';
+          const grade = document.getElementById('qz-grade')?.value || 'Class 10';
+          const subj = document.getElementById('qz-subject')?.value.trim();
+          const unit = document.getElementById('qz-unit')?.value.trim();
+          if (!subj || !unit) { showToast('Enter Subject and Unit name first.', 'amber'); return; }
+          const oldHtml = autoQuizBtn.innerHTML;
+          autoQuizBtn.disabled = true;
+          autoQuizBtn.textContent = 'Generating 20 MCQs...';
+          try {
+            const { data: sessData } = await sb.auth.getSession();
+            const token = sessData?.session?.access_token || '';
+            const resp = await fetch(AI_EDGE_FN_URL, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                ...(token ? { 'Authorization': 'Bearer ' + token } : {})
+              },
+              body: JSON.stringify({
+                mode: 'quiz_json',
+                grade: `${grade} (${board})`,
+                subject: subj,
+                question: unit
+              })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok || !data.answer) throw new Error(data.error || 'Deploy vidyakalvi-ai Edge Function or paste a Gemini key.');
+            const parsed = parseQuizQuestions(data.answer);
+            if (!parsed.length) throw new Error('Could not parse 20 questions. Try again.');
+            document.getElementById('qz-raw-input').value = JSON.stringify(parsed, null, 2);
+            const statusEl = document.getElementById('qz-parse-status');
+            statusEl.textContent = `${parsed.length} question(s) detected — ready to publish!`;
+            statusEl.className = 'text-[11px] font-semibold text-emerald-700';
+            showToast(`Generated ${parsed.length} questions! Tap Publish Unit Quiz.`, 'green');
+          } catch (err) {
+            showToast('AI quiz failed: ' + err.message, 'amber');
+          } finally {
+            autoQuizBtn.disabled = false;
+            autoQuizBtn.innerHTML = oldHtml;
+            lucide.createIcons();
+          }
+        }, true);
+      }
     })();
 
   </script>
